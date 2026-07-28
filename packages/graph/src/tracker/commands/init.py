@@ -37,6 +37,7 @@ def cmd_init(args) -> None:
         gitignore_path.write_text(_TRACKER_GITIGNORE, encoding="utf-8")
 
     _install_git_hooks(root)
+    _install_opencode_plugin(root)
 
     from tracker.commands.rebuild import cmd_rebuild
     cmd_rebuild(args)
@@ -58,6 +59,19 @@ def _install_git_hooks(tracker_dir: Path) -> None:
     if not post_checkout.exists():
         post_checkout.write_text(_POST_CHECKOUT_HOOK, encoding="utf-8")
         post_checkout.chmod(0o755)
+
+
+def _install_opencode_plugin(tracker_dir: Path) -> None:
+    repo_root = tracker_dir.parent
+    plugins_dir = repo_root / ".opencode" / "plugins"
+    dest = plugins_dir / "project-tracker.js"
+    if dest.exists():
+        return
+    src = Path(__file__).parent.parent.parent / "assets" / "project-tracker.js"
+    if not src.exists():
+        return
+    plugins_dir.mkdir(parents=True, exist_ok=True)
+    dest.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def _default_template() -> str:
