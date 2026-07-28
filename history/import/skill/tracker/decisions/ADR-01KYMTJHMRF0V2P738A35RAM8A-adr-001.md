@@ -1,7 +1,7 @@
 ---
-SCHEMA: 2
+SCHEMA: 3
 FORMAT: project-tracker
-ID: ADR-001
+ID: ADR-01KYMTJHMRF0V2P738A35RAM8A
 TYPE: adr
 STATUS: DONE
 PRIORITY: null
@@ -15,10 +15,11 @@ AFFECTS: null
 LINKS: null
 CREATED_BY: null
 UPDATED_BY: null
+CREATED_AT: '2026-07-28T16:57:51.000980+00:00'
+UPDATED_AT: '2026-07-28T16:57:51.000980+00:00'
 ---
 
-# Separate tool repo from skill repo
-
+# ADR-001
 ## Background
 
 Decided to split the tracker into two repos: projet-tracker-graph (the Python tool) and project-tracker-skill (the thin skill layer). This allows independent versioning and pip-based tool installation.

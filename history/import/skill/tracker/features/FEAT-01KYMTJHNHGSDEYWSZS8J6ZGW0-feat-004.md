@@ -1,7 +1,7 @@
 ---
-SCHEMA: 2
+SCHEMA: 3
 FORMAT: project-tracker
-ID: FEAT-004
+ID: FEAT-01KYMTJHNHGSDEYWSZS8J6ZGW0
 TYPE: feature
 STATUS: DONE
 PRIORITY: High
@@ -17,10 +17,11 @@ AFFECTS: null
 LINKS: null
 CREATED_BY: null
 UPDATED_BY: null
+CREATED_AT: '2026-07-28T16:57:51.025915+00:00'
+UPDATED_AT: '2026-07-28T16:57:51.025915+00:00'
 ---
 
-# AGENTS.md injection during init
-
+# FEAT-004
 ## Background
 
 Init workflow now writes tracker-loading instructions into AGENTS.md after tracker init and before git commit. Reasonix auto-injects AGENTS.md into every session's system prompt, ensuring the agent always loads the skill without user prompting.

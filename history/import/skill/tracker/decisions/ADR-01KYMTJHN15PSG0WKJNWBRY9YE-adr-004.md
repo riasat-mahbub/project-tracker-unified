@@ -1,7 +1,7 @@
 ---
-SCHEMA: 2
+SCHEMA: 3
 FORMAT: project-tracker
-ID: ADR-004
+ID: ADR-01KYMTJHN15PSG0WKJNWBRY9YE
 TYPE: adr
 STATUS: DONE
 PRIORITY: null
@@ -15,10 +15,11 @@ AFFECTS: null
 LINKS: null
 CREATED_BY: null
 UPDATED_BY: null
+CREATED_AT: '2026-07-28T16:57:51.009524+00:00'
+UPDATED_AT: '2026-07-28T16:57:51.009524+00:00'
 ---
 
-# Workflow-oriented SKILL.md over reference doc
-
+# ADR-004
 ## Background
 
 Restructured SKILL.md from a specification (field tables, exit codes, relation tables) to agent workflow instructions (before edit, after edit, create, close, read graph). Reasonix injects the body into agent context — it needs imperative actions, not a man page.

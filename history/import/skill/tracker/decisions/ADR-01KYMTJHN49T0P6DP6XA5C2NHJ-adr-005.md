@@ -1,7 +1,7 @@
 ---
-SCHEMA: 2
+SCHEMA: 3
 FORMAT: project-tracker
-ID: ADR-005
+ID: ADR-01KYMTJHN49T0P6DP6XA5C2NHJ
 TYPE: adr
 STATUS: DONE
 PRIORITY: null
@@ -15,10 +15,11 @@ AFFECTS: null
 LINKS: null
 CREATED_BY: null
 UPDATED_BY: null
+CREATED_AT: '2026-07-28T16:57:51.012149+00:00'
+UPDATED_AT: '2026-07-28T16:57:51.012149+00:00'
 ---
 
-# Detect all harnesses not just first-match
-
+# ADR-005
 ## Background
 
 install.sh now registers the skill for every detected harness (OpenCode + Reasonix + Claude Code) instead of stopping at the first match. Multiple harnesses can coexist on the same machine.

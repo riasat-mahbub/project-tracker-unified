@@ -1,7 +1,7 @@
 ---
-SCHEMA: 2
+SCHEMA: 3
 FORMAT: project-tracker
-ID: FEAT-003
+ID: FEAT-01KYMTJHNCHMM3K63C8BSDV8DR
 TYPE: feature
 STATUS: DONE
 PRIORITY: null
@@ -15,13 +15,14 @@ AFFECTS: null
 LINKS: null
 CREATED_BY: null
 UPDATED_BY: null
+CREATED_AT: '2026-07-28T16:57:51.020389+00:00'
+UPDATED_AT: '2026-07-28T16:57:51.020389+00:00'
 ---
 
-# Package discovery fix
-
+# FEAT-002
 ## Background
 
-Added explicit package include directive in pyproject.toml to prevent setuptools from picking up assets/ as a top-level package.
+install.sh handles clone of tool repo, pip install with Arch-linux compat, harness detection, symlink registration, and verification.
 
 ## Investigation
 
