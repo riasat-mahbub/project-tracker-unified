@@ -1,0 +1,40 @@
+---
+SCHEMA: 3
+FORMAT: project-tracker
+ID: BUG-01KYN3VHYMDR9JHPXQADJFZDDG
+TYPE: bug
+STATUS: DONE
+PRIORITY: High
+SEVERITY: null
+EFFORT: null
+OWNER: null
+CONFIDENCE: Medium
+TAGS:
+- packaging
+RELATIONS: null
+AFFECTS: null
+LINKS: null
+CREATED_BY: null
+UPDATED_BY: null
+CREATED_AT: '2026-07-28T19:40:03.412095+00:00'
+UPDATED_AT: '2026-07-28T19:40:03.412095+00:00'
+---
+
+# BUG-01KYMTH4S6P68TEDT2Y9QAQ7DB
+## Background
+
+assets/ directory at repo root was detected as a top-level package by setuptools, breaking pip install -e. Fixed by adding explicit [tool.setuptools.packages.find] include directive to pyproject.toml.
+
+## Investigation
+
+
+## Decision
+
+
+## Implementation
+
+
+## Verification
+
+
+## Follow-up
