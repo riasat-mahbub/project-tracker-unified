@@ -1,6 +1,5 @@
 import argparse
 import os
-import sys
 
 from tracker.models.schema import VALID_TYPES, VALID_STATUSES, VALID_PRIORITIES, VALID_SEVERITIES, VALID_EFFORTS
 
@@ -28,19 +27,38 @@ def main(argv: list[str] | None = None) -> None:
     p_new.add_argument("--description")
     p_new.set_defaults(func=lambda a: _import_and_run("new", a))
 
-    p_close = sub.add_parser("close", help="Mark an entry DONE")
-    p_close.add_argument("id", help="Entry ID (e.g. BUG-001)")
+    p_update = sub.add_parser("update", help="Create a new version of an entry (append-only)")
+    p_update.add_argument("id", help="Entry ID prefix (e.g. BUG-01J5Q)")
+    p_update.add_argument("--status", choices=sorted(VALID_STATUSES), help="New status")
+    p_update.add_argument("--name", help="Entry name (defaults to parent name)")
+    p_update.add_argument("--tags", default="")
+    p_update.add_argument("--priority", choices=sorted(VALID_PRIORITIES))
+    p_update.add_argument("--severity", choices=sorted(VALID_SEVERITIES))
+    p_update.add_argument("--effort", choices=sorted(VALID_EFFORTS))
+    p_update.add_argument("--owner")
+    p_update.add_argument("--note", help="Body text describing what changed")
+    p_update.add_argument("--description", help="Full background text")
+    p_update.set_defaults(func=lambda a: _import_and_run("update", a))
+
+    p_close = sub.add_parser("close", help="Mark an entry DONE (creates new entry, append-only)")
+    p_close.add_argument("id", help="Entry ID prefix (e.g. BUG-01J5Q)")
     p_close.add_argument("--resolution", default="")
     p_close.set_defaults(func=lambda a: _import_and_run("close", a))
+
+    p_reopen = sub.add_parser("reopen", help="Reopen a DONE entry (creates new entry, append-only)")
+    p_reopen.add_argument("id", help="Entry ID prefix (e.g. BUG-01J5Q)")
+    p_reopen.add_argument("--reason", default="")
+    p_reopen.set_defaults(func=lambda a: _import_and_run("reopen", a))
+
+    p_history = sub.add_parser("history", help="Show full chain of an entry (root to head)")
+    p_history.add_argument("id", help="Entry ID prefix (e.g. BUG-01J5Q)")
+    p_history.set_defaults(func=lambda a: _import_and_run("history", a))
 
     p_val = sub.add_parser("validate", help="Check all entries against schema")
     p_val.set_defaults(func=lambda a: _import_and_run("validate", a))
 
-    p_rebuild = sub.add_parser("rebuild", help="Regenerate indexes, graph.json, and backlinks")
+    p_rebuild = sub.add_parser("rebuild", help="Regenerate graph.json")
     p_rebuild.set_defaults(func=lambda a: _import_and_run("rebuild", a))
-
-    p_migrate = sub.add_parser("migrate", help="Upgrade entries from older schema versions")
-    p_migrate.set_defaults(func=lambda a: _import_and_run("migrate", a))
 
     p_doctor = sub.add_parser("doctor", help="Validate and auto-fix common issues")
     p_doctor.set_defaults(func=lambda a: _import_and_run("doctor", a))
@@ -53,7 +71,7 @@ def main(argv: list[str] | None = None) -> None:
     p_affects.add_argument("path", help="File path to look up (exact match)")
     p_affects.set_defaults(func=lambda a: _import_and_run("affects", a))
 
-    p_stats = sub.add_parser("stats", help="Aggregated entry counts")
+    p_stats = sub.add_parser("stats", help="Aggregated entry counts (chain heads only)")
     p_stats.set_defaults(func=lambda a: _import_and_run("stats", a))
 
     args = parser.parse_args(argv)

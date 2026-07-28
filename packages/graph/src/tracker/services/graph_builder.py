@@ -11,6 +11,7 @@ class GraphBuilder:
         self.tracker_dir = tracker_dir
         self.nodes: dict[str, dict] = {}
         self.files_index: dict[str, list[str]] = {}
+        self.chain_heads: dict[str, str] = {}
         self.entry_commits: dict[str, list[str]] = {}
         self.commit_files: dict[str, list[str]] = {}
 
@@ -59,11 +60,40 @@ class GraphBuilder:
                         if source_id not in target["reverse"][inverse]:
                             target["reverse"][inverse].append(source_id)
 
+        self._compute_chain_heads()
+
         return self
+
+    def _compute_chain_heads(self) -> None:
+        has_superseded = set()
+        for node_id, node in self.nodes.items():
+            supersedes = node["relations"].get("supersedes", [])
+            if isinstance(supersedes, list):
+                for parent in supersedes:
+                    has_superseded.add(parent)
+
+        for entry_id in has_superseded:
+            head = self._follow_chain(entry_id)
+            if head and head != entry_id:
+                self.chain_heads[entry_id] = head
+
+    def _follow_chain(self, entry_id: str) -> str:
+        seen = {entry_id}
+        cursor = entry_id
+        while True:
+            superseded_by = self.nodes.get(cursor, {}).get("reverse", {}).get("superseded_by", [])
+            if not isinstance(superseded_by, list) or not superseded_by:
+                return cursor
+            next_id = superseded_by[0]
+            if next_id in seen:
+                return cursor
+            seen.add(next_id)
+            cursor = next_id
 
     def to_json(self) -> dict[str, dict]:
         return {
             "nodes": self.nodes,
+            "chain_heads": self.chain_heads,
             "files_index": self.files_index,
             "entry_commits": self.entry_commits,
             "commit_files": self.commit_files,

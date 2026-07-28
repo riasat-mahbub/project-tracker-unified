@@ -21,9 +21,8 @@ class Doctor:
 
         entries = scan_entries(self.tracker_dir)
         graph = GraphBuilder(entries, tracker_dir=self.tracker_dir).build()
-        graph.build()
         DashboardBuilder(self.tracker_dir, entries, graph).rebuild_all()
-        self.fixes.append("rebuild: regenerated indexes and graph.json")
+        self.fixes.append("rebuild: regenerated graph.json")
 
         for entry in entries:
             meta = entry["metadata"]

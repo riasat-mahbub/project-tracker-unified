@@ -1,46 +1,42 @@
-from datetime import datetime, timezone
-from pathlib import Path
-from typing import Any
-
 from tracker._utils import find_tracker_root
-from tracker.parsers.frontmatter import parse_entry, write_entry
+from tracker.models.idgen import resolve_id_prefix
+from tracker.parsers.frontmatter import parse_entry
+from tracker.commands.new import create_entry
 
 
 def cmd_close(args) -> None:
     root = find_tracker_root()
-    result = close_entry(root, args.id, args.resolution or "")
-    print(f"Closed {result['id']}")
+    parent_id = resolve_id_prefix(root, args.id)
 
-
-def close_entry(tracker_dir: Path, entry_id: str, resolution: str) -> dict[str, Any]:
-    for folder in tracker_dir.iterdir():
-        if not folder.is_dir() or folder.name.startswith("."):
+    parent_meta = None
+    parent_name = None
+    for entry in root.rglob("*.md"):
+        if entry.name.lower() in ("index.md", "readme.md", "_template.md"):
             continue
-        for p in folder.glob("*.md"):
-            if p.name.lower() in ("index.md", "readme.md", "_template.md"):
-                continue
-            try:
-                entry = parse_entry(p)
-            except Exception:
-                continue
-            if entry["metadata"].get("ID") == entry_id:
-                entry["metadata"]["STATUS"] = "DONE"
-                entry["metadata"]["UPDATED_BY"] = "tracker close"
-                entry["metadata"]["UPDATED_AT"] = datetime.now(timezone.utc).isoformat()
-                if resolution:
-                    body = entry["body"].rstrip()
-                    if "## Verification" in body:
-                        body = body.replace("## Verification", f"## Resolution\n\n{resolution}\n\n## Verification")
-                    else:
-                        body = body + f"\n\n## Resolution\n\n{resolution}\n"
-                    entry["body"] = body
-                write_entry(p, entry["metadata"], entry["body"])
+        try:
+            parsed = parse_entry(entry)
+        except Exception:
+            continue
+        if parsed["metadata"].get("ID") == parent_id:
+            parent_meta = parsed["metadata"]
+            parent_name = parent_meta.get("NAME") or parent_meta.get("SUMMARY") or args.id
+            break
 
-                from tracker.commands.rebuild import cmd_rebuild
-                cmd_rebuild(None)
+    if parent_meta is None:
+        raise SystemExit(f"Entry '{parent_id}' not found")
 
-                return {"id": entry_id, "path": str(p)}
-    raise ValueError(f"Entry '{entry_id}' not found")
+    type_ = parent_meta.get("TYPE", "bug")
+    name = parent_name or args.id
+    resolution = getattr(args, "resolution", "") or ""
 
-
-
+    result = create_entry(
+        root, type_, name,
+        supersedes=parent_id,
+        status="DONE",
+        priority=parent_meta.get("PRIORITY"),
+        severity=parent_meta.get("SEVERITY"),
+        effort=parent_meta.get("EFFORT"),
+        owner=parent_meta.get("OWNER"),
+        description=resolution,
+    )
+    print(f"Closed: {parent_id} -> {result['id']}")

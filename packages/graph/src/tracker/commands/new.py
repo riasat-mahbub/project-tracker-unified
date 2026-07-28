@@ -2,11 +2,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from tracker._utils import find_tracker_root
-from tracker.models.schema import TYPE_PREFIXES, TYPE_TO_FOLDER, SCHEMA_CURRENT
-from tracker.parsers.frontmatter import parse_entry, scan_entries
+from tracker.models.schema import TYPE_TO_FOLDER, SCHEMA_CURRENT
+from tracker.models.idgen import generate_id
 
 
 def cmd_new(args) -> None:
@@ -27,11 +25,12 @@ def cmd_new(args) -> None:
     print(f"Created {entry['path']}")
 
 
-def create_entry(tracker_dir: Path, type_: str, name: str, **kw) -> dict[str, Any]:
+def create_entry(tracker_dir: Path, type_: str, name: str,
+                 *, supersedes: str | None = None, **kw) -> dict[str, Any]:
     folder = tracker_dir / TYPE_TO_FOLDER[type_]
     folder.mkdir(parents=True, exist_ok=True)
 
-    entry_id = _next_id(tracker_dir, type_)
+    entry_id = generate_id(type_)
     slug = _slugify(name)
     filename = f"{entry_id}-{slug}.md"
     path = folder / filename
@@ -42,6 +41,10 @@ def create_entry(tracker_dir: Path, type_: str, name: str, **kw) -> dict[str, An
     tags = kw.get("tags", "")
     if isinstance(tags, str):
         tags = [t.strip() for t in tags.split(",") if t.strip()]
+
+    relations = None
+    if supersedes:
+        relations = {"supersedes": [supersedes]}
 
     metadata = {
         "SCHEMA": SCHEMA_CURRENT,
@@ -55,7 +58,7 @@ def create_entry(tracker_dir: Path, type_: str, name: str, **kw) -> dict[str, An
         "OWNER": kw.get("owner") or None,
         "CONFIDENCE": "Medium",
         "TAGS": tags if tags else None,
-        "RELATIONS": None,
+        "RELATIONS": relations,
         "AFFECTS": None,
         "LINKS": None,
         "CREATED_BY": None,
@@ -65,32 +68,18 @@ def create_entry(tracker_dir: Path, type_: str, name: str, **kw) -> dict[str, An
     }
 
     description = kw.get("description")
+    note = kw.get("note", "")
     if description:
         body = f"# {name}\n\n## Background\n\n{description}\n\n## Investigation\n\n\n## Decision\n\n\n## Implementation\n\n\n## Verification\n\n\n## Follow-up\n"
+    elif note:
+        body = f"# {name}\n\n## Background\n\n{note}\n\n## Investigation\n\n\n## Decision\n\n\n## Implementation\n\n\n## Verification\n\n\n## Follow-up\n"
     else:
         body = f"# {name}\n\n## Background\n\n\n## Investigation\n\n\n## Decision\n\n\n## Implementation\n\n\n## Verification\n\n\n## Follow-up\n"
 
     from tracker.parsers.frontmatter import format_entry
     path.write_text(format_entry(metadata, body), encoding="utf-8")
 
-    from tracker.commands.rebuild import cmd_rebuild
-    cmd_rebuild(None)
-
     return {"path": str(path), "id": entry_id}
-
-
-def _next_id(tracker_dir: Path, type_: str) -> str:
-    prefix = TYPE_PREFIXES[type_]
-    max_num = 0
-    for entry in scan_entries(tracker_dir):
-        eid = entry["metadata"].get("ID", "")
-        if eid.startswith(prefix):
-            try:
-                num = int(eid.split("-", 1)[1])
-                max_num = max(max_num, num)
-            except (ValueError, IndexError):
-                pass
-    return f"{prefix}-{max_num + 1:03d}"
 
 
 def _slugify(name: str) -> str:
@@ -98,6 +87,3 @@ def _slugify(name: str) -> str:
     slug = name.strip().lower()
     slug = re.sub(r"[^a-z0-9]+", "-", slug)
     return slug.strip("-")
-
-
-

@@ -1,5 +1,6 @@
-SCHEMA_CURRENT = 2
+SCHEMA_CURRENT = 3
 SCHEMA_MINIMUM = 1
+SCHEMA_COMPATIBLE_READ = {1, 2, 3}
 
 VALID_TYPES = {"bug", "feature", "adr", "task", "epic", "doc"}
 VALID_STATUSES = {

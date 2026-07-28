@@ -36,6 +36,7 @@ class TrackerValidator:
 
         self._check_duplicate_ids()
         self._check_broken_refs()
+        self._check_chain_integrity()
         self._check_commit_consistency()
 
         return {
@@ -57,6 +58,11 @@ class TrackerValidator:
         schema_v = meta.get("SCHEMA")
         if schema_v is not None and schema_v > SCHEMA_CURRENT:
             self.warnings.append({"path": str(rel), "field": "SCHEMA", "issue": f"newer schema ({schema_v}) than tool ({SCHEMA_CURRENT})"})
+        if schema_v is not None and schema_v < 1:
+            self.errors.append({"path": str(rel), "field": "SCHEMA", "issue": f"unknown schema version '{schema_v}'"})
+
+        if schema_v and schema_v >= 3:
+            self._validate_ulid_id(meta, rel)
 
         entry_id = str(meta.get("ID", ""))
         type_ = str(meta.get("TYPE", "")).lower()
@@ -109,6 +115,16 @@ class TrackerValidator:
             if len(paths) > 1:
                 self.errors.append({"field": "ID", "issue": f"duplicate ID '{eid}' in {[str(p.name) for p in paths]}"})
 
+    def _validate_ulid_id(self, meta: dict, rel: Any) -> None:
+        eid = str(meta.get("ID", ""))
+        if "-" not in eid:
+            return
+        prefix, uid = eid.split("-", 1)
+        if prefix not in ("BUG", "FEAT", "ADR", "TASK", "EPIC", "DOC"):
+            self.warnings.append({"path": str(rel), "field": "ID", "issue": f"unexpected type prefix '{prefix}' for SCHEMA 3"})
+        if len(uid) != 26:
+            self.warnings.append({"path": str(rel), "field": "ID", "issue": f"ULID portion must be 26 chars, got {len(uid)}"})
+
     def _check_broken_refs(self) -> None:
         for entry in self.entries:
             meta = entry["metadata"]
@@ -121,6 +137,33 @@ class TrackerValidator:
                 for target in targets:
                     if target not in self.all_ids:
                         self.warnings.append({"path": str(rel), "field": f"RELATIONS.{rel_type}", "issue": f"references '{target}' which does not exist"})
+
+    def _check_chain_integrity(self) -> None:
+        for entry in self.entries:
+            meta = entry["metadata"]
+            eid = str(meta.get("ID", ""))
+            path = entry["path"]
+            rel = path.relative_to(self.tracker_dir) if self.tracker_dir in path.parents else path
+            supersedes = (meta.get("RELATIONS") or {}).get("supersedes", [])
+            if isinstance(supersedes, list):
+                for target in supersedes:
+                    if target not in self.all_ids:
+                        self.warnings.append({
+                            "path": str(rel),
+                            "field": "RELATIONS.supersedes",
+                            "issue": f"references '{target}' which does not exist",
+                        })
+        for eid in self.all_ids:
+            sources = []
+            for entry in self.entries:
+                supersedes = (entry["metadata"].get("RELATIONS") or {}).get("supersedes", [])
+                if isinstance(supersedes, list) and eid in supersedes:
+                    sources.append(entry["metadata"].get("ID", "?"))
+            if len(sources) > 1:
+                self.warnings.append({
+                    "field": "RELATIONS.supersedes",
+                    "issue": f"entry '{eid}' is superseded by multiple entries: {sources} (fork detected)",
+                })
 
     def _check_commit_consistency(self) -> None:
         graph_path = self.tracker_dir / "graph.json"

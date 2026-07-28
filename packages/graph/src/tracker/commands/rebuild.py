@@ -9,4 +9,4 @@ def cmd_rebuild(args) -> None:
     entries = scan_entries(root)
     graph = GraphBuilder(entries, tracker_dir=root).build()
     DashboardBuilder(root, entries, graph).rebuild_all()
-    print(f"Rebuilt indexes and graph.json ({len(graph.nodes)} nodes) for {len(entries)} entries")
+    print(f"Rebuilt graph.json ({len(graph.nodes)} nodes) for {len(entries)} entries")
