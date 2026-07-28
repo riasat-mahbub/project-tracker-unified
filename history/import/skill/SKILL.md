@@ -9,7 +9,7 @@ runAs: inline
 This skill manages a `tracker/` directory that acts as a **project knowledge
 graph** — bugs, features, decisions (ADRs), tasks, and epics.  Every entry is a
 Markdown file with YAML frontmatter.  A `tracker rebuild` step generates
-dashboards, a JSON adjacency graph (`graph.json`), and automatic backlinks.
+dashboards and a JSON adjacency graph (`graph.json`).
 
 ## Prerequisites
 
@@ -22,6 +22,10 @@ If not, tell the user to install it from the
 
     pip install pyyaml
     pip install -e /path/to/projet-tracker-graph
+
+The data directory defaults to `tracker/`.  Use `--tracker-dir <name>` or
+`TRACKER_DIR=<name>` when the data directory has a different name
+(e.g., this repo uses `.tracker/` to avoid clashing with the Python package).
 
 ## Workflow: Initial setup
 
@@ -48,12 +52,16 @@ Then commit both:
 
 ## Workflow: Before editing code
 
-1. **Search for context** — `tracker search <topic>` (finds entries matching
-   the topic in frontmatter fields and body text)
-2. **Read matches** — read the entries returned by search, especially their
-   `RELATIONS` (what they depend on, what depends on them) and `AFFECTS.files`
-   (which source files they touch)
-3. **Validate state** — `tracker validate` (checks schema, catches broken
+1. **Search for context** — `tracker search <topic>` (BM25F search: split
+   query into terms, OR-match with bonus for matching more terms — finds
+   entries even when word order differs from the file text)
+2. **Check which entries touch the file** — `tracker affects <file-path>`
+   (looks up the file path in graph.json's files_index — answers "what
+   tracker entries have touched this file?" before you modify it)
+3. **Read matches** — read the entries returned by search and affects,
+   especially their `RELATIONS` (dependencies), `reverse` (what depends on
+   them), and `AFFECTS.files` (which source files they touch)
+4. **Validate state** — `tracker validate` (checks schema, catches broken
    references before you start editing)
 
 ## Workflow: After editing code
@@ -62,7 +70,7 @@ Then commit both:
    `RELATIONS` linking to related entries, and list changed files under
    `AFFECTS.files`
 2. **Rebuild** — `tracker rebuild` (regenerates all index pages,
-   `README.md`, `graph.json`, and computed backlinks)
+   `README.md`, and `graph.json`)
 3. **Validate** — `tracker validate` (confirm consistency)
 4. **Commit** — `git add tracker/ && git commit -m "tracker: update after edit"`
 
@@ -87,16 +95,25 @@ Then run `tracker rebuild && tracker validate && git add tracker/ && git commit 
 ## Workflow: Reading the project graph
 
 After `tracker rebuild`, the file `tracker/graph.json` contains every entry
-as a node with its relations, affected files, and computed backlinks.
-Read this file once to get the full project graph in a single load:
+as a dual-edged directed graph node — both forward relations (`relations`)
+and incoming edges (`reverse`) are stored on each node.  A `files_index`
+maps file paths to the entry IDs that affect them:
 
 ```json
 {
-  "BUG-001": {
-    "type": "bug", "status": "IN_PROGRESS", "priority": "High",
-    "relations": { "depends_on": ["FEAT-018"], "epic": ["EPIC-001"] },
-    "affects": { "files": ["backend/api/auth.py"] },
-    "referenced_by": ["BUG-003"]
+  "nodes": {
+    "BUG-001": {
+      "name": "Login race",
+      "type": "bug",
+      "status": "IN_PROGRESS",
+      "priority": "High",
+      "relations": { "depends_on": ["FEAT-018"] },
+      "reverse": { "depended_by": ["BUG-003"] },
+      "affects": { "files": ["backend/api/auth.py"] }
+    }
+  },
+  "files_index": {
+    "backend/api/auth.py": ["BUG-001"]
   }
 }
 ```
@@ -121,5 +138,6 @@ are valid. After closing, commit:
 | `rebuild` | Regenerate indexes + graph.json | After any edit |
 | `migrate` | Upgrade old v1 entries to v2 | Once when adopting SCHEMA 2 |
 | `doctor` | Validate + auto-fix issues | When validate reports warnings |
-| `search <query>` | Full-text + field search | Before editing, to find context |
+| `search <query>` | BM25F search (multi-term OR-match, field-weighted) | Before editing, to find context |
+| `affects <path>` | List entries that affect a file path | Before editing a file, to see what touches it |
 | `stats` | Counts by type/status | Quick project overview |

@@ -28,7 +28,10 @@ commands:
       - tracker/README.md
       - "*/index.md"
       - tracker/graph.json
-      - COMPUTED backlinks
+  affects:
+    read_only: true
+    reads_graph: true
+    usage: "tracker affects <file-path>"
   migrate:
     read_only: false
     modifies_entries: true
