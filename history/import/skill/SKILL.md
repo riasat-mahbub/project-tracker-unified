@@ -77,6 +77,33 @@ Then commit both:
 3. **Validate** — `tracker validate` (confirm consistency)
 4. **Commit** — `git add tracker/ && git commit -m "tracker: update after edit"`
 
+## Choosing the right entry type
+
+Six entry types are available. Pick based on the nature of the change:
+
+| Type    | Prefix | Folder      | When to use |
+|---------|--------|-------------|-------------|
+| `bug`   | BUG    | bugs/       | Unexpected behaviour, defect, regression, error. A fix is needed. |
+| `feature` | FEAT  | features/   | New capability, enhancement, or improvement to existing functionality. |
+| `adr`   | ADR    | decisions/  | Architecture or design decision that needs recording and future reference. |
+| `task`   | TASK   | tasks/      | Standalone work item, smaller than a feature. Spikes, investigations, chores. |
+| `epic`   | EPIC   | epics/      | Group of related features/tasks spanning multiple work items. |
+| `doc`    | DOC    | docs/       | Documentation-only change with no code changes. READMEs, guides, comments. |
+
+Quick decision tree:
+- Is it broken or crashing? → `bug`
+- Is it a new capability or improvement? → `feature`
+- Is it a design choice to record? → `adr`
+- Is it a small, self-contained piece of work? → `task`
+- Is it a large initiative spanning multiple items? → `epic`
+- Is it purely documentation? → `doc`
+
+Edge cases:
+- Bug report that includes a proposed fix → `bug` (the primary concern is the defect)
+- Investigation or spike with unknown outcome → `task`
+- Refactoring that changes behaviour → `feature`; purely internal restructuring → `task`
+- CI, tooling, or config changes that don't add user-facing features → `task`
+
 ## Workflow: Creating a new entry
 
     tracker new bug "Login race condition" --priority High --effort M --description "Users report crash on concurrent login"

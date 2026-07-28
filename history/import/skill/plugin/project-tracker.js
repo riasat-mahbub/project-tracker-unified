@@ -1,14 +1,16 @@
 // OpenCode plugin for project-tracker
-// Install: copy to ~/.config/opencode/plugins/project-tracker.js
-//   or add "plugin": ["./project-tracker-skill/plugin/project-tracker.js"] to opencode.json
+// Deployed by `tracker init` into .opencode/plugins/ per project.
+// Can also be installed manually at ~/.config/opencode/plugins/.
 //
 // Depends on: tracker CLI (pip install -e /path/to/project-tracker-graph)
 
 export const ProjectTrackerPlugin = async ({ client, $, worktree }) => {
+  const trackerDir = process.env.TRACKER_DIR || "tracker"
+
   return {
     "session.created": async () => {
       try {
-        await $`tracker rebuild && tracker validate`.quiet()
+        await $`cd ${worktree} && tracker --tracker-dir ${trackerDir} rebuild && tracker --tracker-dir ${trackerDir} validate`.quiet()
       } catch {
         // tracker may not be initialized yet — skip silently
       }
@@ -22,7 +24,7 @@ export const ProjectTrackerPlugin = async ({ client, $, worktree }) => {
       if (!filePath) return
 
       try {
-        const result = await $`tracker affects ${filePath}`.quiet()
+        const result = await $`cd ${worktree} && tracker --tracker-dir ${trackerDir} affects ${filePath}`.quiet()
         const text = result.stdout.toString().trim()
         if (text && input.sessionId) {
           await client.session.prompt({
@@ -43,12 +45,12 @@ export const ProjectTrackerPlugin = async ({ client, $, worktree }) => {
 
     "session.idle": async () => {
       try {
-        await $`cd ${worktree} && tracker rebuild && tracker validate`.quiet()
+        await $`cd ${worktree} && tracker --tracker-dir ${trackerDir} rebuild && tracker --tracker-dir ${trackerDir} validate`.quiet()
 
-        const status = await $`cd ${worktree} && git status --porcelain tracker/`.quiet()
+        const status = await $`cd ${worktree} && git status --porcelain ${trackerDir}/`.quiet()
         const text = status.stdout.toString().trim()
         if (text) {
-          await $`cd ${worktree} && git add tracker/ && git commit -m "tracker: auto-sync [skip ci]"`.quiet()
+          await $`cd ${worktree} && git add ${trackerDir}/ && git commit -m "tracker: auto-sync [skip ci]"`.quiet()
         }
       } catch {
         // skip if tracker not available
