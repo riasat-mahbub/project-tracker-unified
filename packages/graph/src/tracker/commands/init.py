@@ -26,7 +26,7 @@ def cmd_init(args) -> None:
 
     template_path = root / "_template.md"
     if not template_path.exists():
-        bundled = Path(__file__).parent.parent.parent / "assets" / "_template.md"
+        bundled = Path(__file__).parent.parent.parent.parent / "assets" / "_template.md"
         if bundled.exists():
             template_path.write_text(bundled.read_text(encoding="utf-8"), encoding="utf-8")
         else:
@@ -67,7 +67,7 @@ def _install_opencode_plugin(tracker_dir: Path) -> None:
     dest = plugins_dir / "project-tracker.js"
     if dest.exists():
         return
-    src = Path(__file__).parent.parent.parent / "assets" / "project-tracker.js"
+    src = Path(__file__).parent.parent.parent.parent / "assets" / "project-tracker.js"
     if not src.exists():
         return
     plugins_dir.mkdir(parents=True, exist_ok=True)

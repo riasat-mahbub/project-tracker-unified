@@ -750,9 +750,39 @@
       "relations": {},
       "reverse": {},
       "affects": {}
+    },
+    "BUG-01KYN9B0FDPPN0SW9VQ00WAETK": {
+      "name": "",
+      "type": "bug",
+      "status": "PROPOSED",
+      "priority": "High",
+      "relations": {},
+      "reverse": {
+        "referenced_by": [
+          "BUG-01KYN9B71X5MZ5ABNVM9RQN2Q3"
+        ],
+        "superseded_by": [
+          "BUG-01KYN9B71X5MZ5ABNVM9RQN2Q3"
+        ]
+      },
+      "affects": {}
+    },
+    "BUG-01KYN9B71X5MZ5ABNVM9RQN2Q3": {
+      "name": "",
+      "type": "bug",
+      "status": "DONE",
+      "priority": "High",
+      "relations": {
+        "supersedes": [
+          "BUG-01KYN9B0FDPPN0SW9VQ00WAETK"
+        ]
+      },
+      "reverse": {},
+      "affects": {}
     }
   },
   "chain_heads": {
+    "BUG-01KYN9B0FDPPN0SW9VQ00WAETK": "BUG-01KYN9B71X5MZ5ABNVM9RQN2Q3",
     "ADR-01KYN3VHWGWY8DMQ6WQWWB6WJF": "ADR-01KYN3XQ9Z3W8R0GMSZDVB57XP"
   },
   "files_index": {},
@@ -797,7 +827,9 @@
     "BUG-01KYN3VHW7AYR626TSHQ98793V": [],
     "BUG-01KYN3VHWBNZ53R4FXQ3R435NQ": [],
     "BUG-01KYN3VHWEN3ZM8QSAB9SV5M8R": [],
-    "BUG-01KYN3VHYMDR9JHPXQADJFZDDG": []
+    "BUG-01KYN3VHYMDR9JHPXQADJFZDDG": [],
+    "BUG-01KYN9B0FDPPN0SW9VQ00WAETK": [],
+    "BUG-01KYN9B71X5MZ5ABNVM9RQN2Q3": []
   },
   "commit_files": {}
 }
