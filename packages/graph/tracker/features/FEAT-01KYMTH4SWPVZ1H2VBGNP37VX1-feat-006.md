@@ -1,28 +1,29 @@
 ---
-SCHEMA: 2
+SCHEMA: 3
 FORMAT: project-tracker
-ID: FEAT-002
+ID: FEAT-01KYMTH4SWPVZ1H2VBGNP37VX1
 TYPE: feature
 STATUS: DONE
-PRIORITY: High
+PRIORITY: Low
 SEVERITY: null
 EFFORT: null
 OWNER: null
 CONFIDENCE: Medium
 TAGS:
-- graph
+- maintenance
 RELATIONS: null
 AFFECTS: null
 LINKS: null
 CREATED_BY: null
 UPDATED_BY: null
+CREATED_AT: '2026-07-28T16:57:05.084329+00:00'
+UPDATED_AT: '2026-07-28T16:57:05.084329+00:00'
 ---
 
-# graph.json generation with computed backlinks
-
+# FEAT-006
 ## Background
 
-GraphBuilder walks all entries, builds adjacency from RELATIONS, computes inverse edges (referenced_by, epic parent, children), writes tracker/graph.json.
+Doctor runs validate, rebuilds indexes and graph.json, fixes empty entry bodies in one command.
 
 ## Investigation
 

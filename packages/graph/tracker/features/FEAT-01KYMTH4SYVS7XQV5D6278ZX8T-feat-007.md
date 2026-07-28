@@ -1,7 +1,7 @@
 ---
-SCHEMA: 2
+SCHEMA: 3
 FORMAT: project-tracker
-ID: FEAT-007
+ID: FEAT-01KYMTH4SYVS7XQV5D6278ZX8T
 TYPE: feature
 STATUS: DONE
 PRIORITY: High
@@ -16,10 +16,11 @@ AFFECTS: null
 LINKS: null
 CREATED_BY: null
 UPDATED_BY: null
+CREATED_AT: '2026-07-28T16:57:05.086234+00:00'
+UPDATED_AT: '2026-07-28T16:57:05.086234+00:00'
 ---
 
-# Tracker class API for programmatic use
-
+# FEAT-007
 ## Background
 
 Tracker class exposes validate(), rebuild(), migrate(), doctor(), search(), stats(), new_entry(), close_entry(). CLI, tests, and programmatic harnesses all use the same code.

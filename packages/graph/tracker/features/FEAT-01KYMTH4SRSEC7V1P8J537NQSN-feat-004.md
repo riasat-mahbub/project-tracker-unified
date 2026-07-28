@@ -1,7 +1,7 @@
 ---
-SCHEMA: 2
+SCHEMA: 3
 FORMAT: project-tracker
-ID: FEAT-004
+ID: FEAT-01KYMTH4SRSEC7V1P8J537NQSN
 TYPE: feature
 STATUS: DONE
 PRIORITY: Medium
@@ -16,10 +16,11 @@ AFFECTS: null
 LINKS: null
 CREATED_BY: null
 UPDATED_BY: null
+CREATED_AT: '2026-07-28T16:57:05.080454+00:00'
+UPDATED_AT: '2026-07-28T16:57:05.080454+00:00'
 ---
 
-# v1 to v2 migration with link parsing
-
+# FEAT-004
 ## Background
 
 Migrator detects v1 entries, prefixes IDs with type codes, parses old LINKS string into structured RELATIONS.

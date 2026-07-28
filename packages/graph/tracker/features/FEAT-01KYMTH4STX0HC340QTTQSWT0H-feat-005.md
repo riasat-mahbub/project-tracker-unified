@@ -1,7 +1,7 @@
 ---
-SCHEMA: 2
+SCHEMA: 3
 FORMAT: project-tracker
-ID: FEAT-003
+ID: FEAT-01KYMTH4STX0HC340QTTQSWT0H
 TYPE: feature
 STATUS: DONE
 PRIORITY: Medium
@@ -10,19 +10,20 @@ EFFORT: null
 OWNER: null
 CONFIDENCE: Medium
 TAGS:
-- dashboard
+- search
 RELATIONS: null
 AFFECTS: null
 LINKS: null
 CREATED_BY: null
 UPDATED_BY: null
+CREATED_AT: '2026-07-28T16:57:05.082400+00:00'
+UPDATED_AT: '2026-07-28T16:57:05.082400+00:00'
 ---
 
-# Dashboard builder
-
+# FEAT-005
 ## Background
 
-DashboardBuilder generates README.md with per-folder summary, index.md per folder with entry tables, injects COMPUTED backlinks on rebuild.
+Searcher scores entries by matching query against frontmatter (3x weight) and body text (1x). Returns ranked results with snippets.
 
 ## Investigation
 
