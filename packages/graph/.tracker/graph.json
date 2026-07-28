@@ -5,8 +5,58 @@
       "type": "epic",
       "status": "DONE",
       "priority": null,
-      "relations": {},
-      "reverse": {},
+      "relations": {
+        "contains": [
+          "ADR-01KYN3VHWGWY8DMQ6WQWWB6WJF",
+          "ADR-01KYN3VHWKYB768YXBDM85458J",
+          "ADR-01KYN3VHWP9AF17J3J2VF1Y8F8",
+          "ADR-01KYN3VHWSE1M8ZFWGEE415KF2",
+          "FEAT-01KYN3VHWZYA9XK2MPV1S669C0",
+          "FEAT-01KYN3VHX23Z18FKMZM7AM6F28",
+          "FEAT-01KYN3VHX53SJFFVHQ1GGM6SM7",
+          "FEAT-01KYN3VHX70SDNBXDNX6KGX1GF",
+          "FEAT-01KYN3VHXA3CTGFW4KCHGRZCND",
+          "FEAT-01KYN3VHXDH51G4GXZMVDPFEQX",
+          "FEAT-01KYN3VHXFHP45W210GV81Z0S3",
+          "BUG-01KYN3VHW7AYR626TSHQ98793V",
+          "BUG-01KYN3VHWBNZ53R4FXQ3R435NQ",
+          "BUG-01KYN3VHWEN3ZM8QSAB9SV5M8R"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "ADR-01KYN3VHWGWY8DMQ6WQWWB6WJF",
+          "ADR-01KYN3VHWKYB768YXBDM85458J",
+          "ADR-01KYN3VHWP9AF17J3J2VF1Y8F8",
+          "ADR-01KYN3VHWSE1M8ZFWGEE415KF2",
+          "FEAT-01KYN3VHWZYA9XK2MPV1S669C0",
+          "FEAT-01KYN3VHX23Z18FKMZM7AM6F28",
+          "FEAT-01KYN3VHX53SJFFVHQ1GGM6SM7",
+          "FEAT-01KYN3VHX70SDNBXDNX6KGX1GF",
+          "FEAT-01KYN3VHXA3CTGFW4KCHGRZCND",
+          "FEAT-01KYN3VHXDH51G4GXZMVDPFEQX",
+          "FEAT-01KYN3VHXFHP45W210GV81Z0S3",
+          "BUG-01KYN3VHW7AYR626TSHQ98793V",
+          "BUG-01KYN3VHWBNZ53R4FXQ3R435NQ",
+          "BUG-01KYN3VHWEN3ZM8QSAB9SV5M8R"
+        ],
+        "contains": [
+          "ADR-01KYN3VHWGWY8DMQ6WQWWB6WJF",
+          "ADR-01KYN3VHWKYB768YXBDM85458J",
+          "ADR-01KYN3VHWP9AF17J3J2VF1Y8F8",
+          "ADR-01KYN3VHWSE1M8ZFWGEE415KF2",
+          "FEAT-01KYN3VHWZYA9XK2MPV1S669C0",
+          "FEAT-01KYN3VHX23Z18FKMZM7AM6F28",
+          "FEAT-01KYN3VHX53SJFFVHQ1GGM6SM7",
+          "FEAT-01KYN3VHX70SDNBXDNX6KGX1GF",
+          "FEAT-01KYN3VHXA3CTGFW4KCHGRZCND",
+          "FEAT-01KYN3VHXDH51G4GXZMVDPFEQX",
+          "FEAT-01KYN3VHXFHP45W210GV81Z0S3",
+          "BUG-01KYN3VHW7AYR626TSHQ98793V",
+          "BUG-01KYN3VHWBNZ53R4FXQ3R435NQ",
+          "BUG-01KYN3VHWEN3ZM8QSAB9SV5M8R"
+        ]
+      },
       "affects": {}
     },
     "EPIC-01KYN3WKC7PH7Q54DDETJBT8TW": {
@@ -54,10 +104,22 @@
       "type": "adr",
       "status": "DONE",
       "priority": null,
-      "relations": {},
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ]
+      },
       "reverse": {
         "referenced_by": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP",
+          "ADR-01KYN3VHWKYB768YXBDM85458J",
           "ADR-01KYN3XQ9Z3W8R0GMSZDVB57XP"
+        ],
+        "part_of": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "related": [
+          "ADR-01KYN3VHWKYB768YXBDM85458J"
         ],
         "superseded_by": [
           "ADR-01KYN3XQ9Z3W8R0GMSZDVB57XP"
@@ -70,8 +132,26 @@
       "type": "adr",
       "status": "DONE",
       "priority": null,
-      "relations": {},
-      "reverse": {},
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "related": [
+          "ADR-01KYN3VHWGWY8DMQ6WQWWB6WJF"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP",
+          "FEAT-01KYN3VHXA3CTGFW4KCHGRZCND"
+        ],
+        "part_of": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "implemented_by": [
+          "FEAT-01KYN3VHXA3CTGFW4KCHGRZCND"
+        ]
+      },
       "affects": {}
     },
     "ADR-01KYN3VHWP9AF17J3J2VF1Y8F8": {
@@ -79,8 +159,23 @@
       "type": "adr",
       "status": "DONE",
       "priority": null,
-      "relations": {},
-      "reverse": {},
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP",
+          "FEAT-01KYN3VHX53SJFFVHQ1GGM6SM7"
+        ],
+        "part_of": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "implemented_by": [
+          "FEAT-01KYN3VHX53SJFFVHQ1GGM6SM7"
+        ]
+      },
       "affects": {}
     },
     "ADR-01KYN3VHWSE1M8ZFWGEE415KF2": {
@@ -88,8 +183,25 @@
       "type": "adr",
       "status": "DONE",
       "priority": null,
-      "relations": {},
-      "reverse": {},
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP",
+          "FEAT-01KYN3VHX70SDNBXDNX6KGX1GF",
+          "FEAT-01KYN3VHXFHP45W210GV81Z0S3"
+        ],
+        "part_of": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "implemented_by": [
+          "FEAT-01KYN3VHX70SDNBXDNX6KGX1GF",
+          "FEAT-01KYN3VHXFHP45W210GV81Z0S3"
+        ]
+      },
       "affects": {}
     },
     "ADR-01KYN3VHYQGVV8P3TWMXKJ6DKT": {
@@ -225,8 +337,19 @@
       "type": "feature",
       "status": "DONE",
       "priority": null,
-      "relations": {},
-      "reverse": {},
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "part_of": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ]
+      },
       "affects": {}
     },
     "FEAT-01KYN3VHX23Z18FKMZM7AM6F28": {
@@ -234,8 +357,19 @@
       "type": "feature",
       "status": "DONE",
       "priority": null,
-      "relations": {},
-      "reverse": {},
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "part_of": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ]
+      },
       "affects": {}
     },
     "FEAT-01KYN3VHX53SJFFVHQ1GGM6SM7": {
@@ -243,8 +377,23 @@
       "type": "feature",
       "status": "DONE",
       "priority": null,
-      "relations": {},
-      "reverse": {},
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "implements": [
+          "ADR-01KYN3VHWP9AF17J3J2VF1Y8F8"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP",
+          "BUG-01KYN3VHW7AYR626TSHQ98793V"
+        ],
+        "part_of": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ]
+      },
       "affects": {}
     },
     "FEAT-01KYN3VHX70SDNBXDNX6KGX1GF": {
@@ -252,8 +401,25 @@
       "type": "feature",
       "status": "DONE",
       "priority": null,
-      "relations": {},
-      "reverse": {},
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "implements": [
+          "ADR-01KYN3VHWSE1M8ZFWGEE415KF2"
+        ],
+        "depends_on": [
+          "FEAT-01KYN3VHXFHP45W210GV81Z0S3"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "part_of": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ]
+      },
       "affects": {}
     },
     "FEAT-01KYN3VHXA3CTGFW4KCHGRZCND": {
@@ -261,8 +427,22 @@
       "type": "feature",
       "status": "DONE",
       "priority": null,
-      "relations": {},
-      "reverse": {},
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "implements": [
+          "ADR-01KYN3VHWKYB768YXBDM85458J"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "part_of": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ]
+      },
       "affects": {}
     },
     "FEAT-01KYN3VHXDH51G4GXZMVDPFEQX": {
@@ -270,8 +450,21 @@
       "type": "feature",
       "status": "DONE",
       "priority": null,
-      "relations": {},
-      "reverse": {},
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP",
+          "BUG-01KYN3VHWBNZ53R4FXQ3R435NQ",
+          "BUG-01KYN3VHWEN3ZM8QSAB9SV5M8R"
+        ],
+        "part_of": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ]
+      },
       "affects": {}
     },
     "FEAT-01KYN3VHXFHP45W210GV81Z0S3": {
@@ -279,8 +472,26 @@
       "type": "feature",
       "status": "DONE",
       "priority": null,
-      "relations": {},
-      "reverse": {},
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "implements": [
+          "ADR-01KYN3VHWSE1M8ZFWGEE415KF2"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP",
+          "FEAT-01KYN3VHX70SDNBXDNX6KGX1GF"
+        ],
+        "part_of": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "depended_by": [
+          "FEAT-01KYN3VHX70SDNBXDNX6KGX1GF"
+        ]
+      },
       "affects": {}
     },
     "FEAT-01KYN3VHZA76VM3944HS1VTY11": {
@@ -431,8 +642,22 @@
       "type": "bug",
       "status": "DONE",
       "priority": null,
-      "relations": {},
-      "reverse": {},
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "fixed_by": [
+          "FEAT-01KYN3VHX53SJFFVHQ1GGM6SM7"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "part_of": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ]
+      },
       "affects": {}
     },
     "BUG-01KYN3VHWBNZ53R4FXQ3R435NQ": {
@@ -440,8 +665,22 @@
       "type": "bug",
       "status": "DONE",
       "priority": null,
-      "relations": {},
-      "reverse": {},
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "fixed_by": [
+          "FEAT-01KYN3VHXDH51G4GXZMVDPFEQX"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "part_of": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ]
+      },
       "affects": {}
     },
     "BUG-01KYN3VHWEN3ZM8QSAB9SV5M8R": {
@@ -449,8 +688,22 @@
       "type": "bug",
       "status": "DONE",
       "priority": null,
-      "relations": {},
-      "reverse": {},
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "fixed_by": [
+          "FEAT-01KYN3VHXDH51G4GXZMVDPFEQX"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ],
+        "part_of": [
+          "EPIC-01KYN3VHWWZENZPT736CGK9FGP"
+        ]
+      },
       "affects": {}
     },
     "BUG-01KYN3VHYMDR9JHPXQADJFZDDG": {
