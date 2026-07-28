@@ -21,7 +21,7 @@ python -m tracker init
 ## Usage
 
 ```bash
-# Scaffold a tracker/ in the current project
+# Scaffold a tracker/ in the current project (also deploys OpenCode plugin)
 tracker init
 
 # Create entries
@@ -52,6 +52,18 @@ tracker search "authentication"
 # Stats
 tracker stats
 ```
+
+## OpenCode integration
+
+`tracker init` deploys `.opencode/plugins/project-tracker.js` — an OpenCode plugin
+that auto-loads every session:
+
+- Rebuilds and validates the graph on session start
+- Prompts with affected entries before you write to a file
+- Auto-commits tracker changes on session idle
+
+Pair with the [project-tracker-skill](https://github.com/riasat-mahbub/project-tracker-skill)
+for agent instructions (type selection, full workflows).
 
 ## API
 
