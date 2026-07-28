@@ -1,0 +1,20 @@
+{
+  "name": "project-tracker-skill",
+  "version": "3.0.0",
+  "description": "OpenCode plugin for file-based project knowledge graph — auto-rebuild, affects prompts, auto-commit",
+  "type": "module",
+  "main": "plugin/project-tracker.js",
+  "exports": {
+    ".": "./plugin/project-tracker.js"
+  },
+  "files": [
+    "plugin/project-tracker.js",
+    "SKILL.md",
+    "manifest.yaml"
+  ],
+  "peerDependencies": {
+    "@opencode-ai/plugin": "*"
+  },
+  "keywords": ["opencode", "plugin", "project-tracker", "knowledge-graph", "skill"],
+  "license": "MIT"
+}

@@ -1,42 +1,71 @@
 # project-tracker-skill
 
-A [Reasonix](https://reasonix.ai) / OpenCode skill for maintaining a file-based
-project knowledge graph. Every bug, feature, decision (ADR), task, and epic
-lives as a Markdown file with YAML frontmatter. A `tracker rebuild` generates
+An OpenCode **plugin + skill** for maintaining a file-based project
+knowledge graph. Every bug, feature, decision (ADR), task, and epic lives
+as a Markdown file with YAML frontmatter. A `tracker rebuild` generates
 dashboards, a JSON adjacency graph, and automatic backlinks.
 
-**The `tracker` CLI tool is a required dependency. The skill alone cannot run
+It works in two layers:
+- **Plugin** — lifecycle hooks: auto-rebuild on session start, `affects`
+  prompts before file writes, auto-commit tracker changes on idle
+- **Skill** — inline agent instructions: type selection guide, workflows
+  for creating/updating/closing entries, command reference
+
+**The `tracker` CLI tool is a required dependency. Neither layer can run
 without it.**
 
-## Quick start (one-liner)
+## Install the CLI tool
 
 ```bash
-pip install -e ~/Projects/projet-tracker-graph  && \
-ln -sfn $(pwd) ~/.reasonix/skills/project-tracker && \
-ln -sfn $(pwd) ~/.opencode/skills/project-tracker
-```
-
-## Step 1: Install the CLI tool
-
-The CLI tool lives in a
-[separate repo](https://github.com/riasat-mahbub/projet-tracker-graph).
-
-```bash
-git clone git@github.com:riasat-mahbub/projet-tracker-graph.git ~/Projects/projet-tracker-graph
-pip install -e ~/Projects/projet-tracker-graph
+git clone git@github.com:riasat-mahbub/project-tracker-graph.git ~/Projects/project-tracker-graph
+pip install -e ~/Projects/project-tracker-graph
 ```
 
 Verify:
 
     tracker --help
 
-## Step 2: Install the skill
+## Install the plugin
+
+### Per-project (recommended — via `tracker init`)
+
+Run `tracker init` in your project. It automatically deploys the plugin
+into `.opencode/plugins/project-tracker.js`.
+
+    cd my-project && tracker init
+
+The plugin auto-loads on every OpenCode session.
+
+### Per-project (manual — via `opencode.json`)
+
+Add to your project's `opencode.json`:
+
+```json
+{
+  "plugin": ["./path/to/project-tracker-skill"]
+}
+```
+
+### Global (via npm local install)
 
 ```bash
-# Reasonix / agents
-ln -sfn $(pwd) ~/.agents/skills/project-tracker
+cd /path/to/project-tracker-skill && npm link
+```
 
-# OpenCode
+Then add to `~/.config/opencode/opencode.json`:
+
+```json
+{
+  "plugin": ["project-tracker-skill"]
+}
+```
+
+## Install the skill (optional)
+
+The skill provides agent instructions (type selection, workflows). Install
+alongside the plugin for the full experience:
+
+```bash
 ln -sfn $(pwd) ~/.opencode/skills/project-tracker
 ```
 
@@ -44,4 +73,4 @@ Restart your agent session to discover the skill.
 
 ## Usage
 
-See [SKILL.md](SKILL.md) for workflows and command reference.
+See [SKILL.md](SKILL.md) for workflows, type selection guide, and command reference.
