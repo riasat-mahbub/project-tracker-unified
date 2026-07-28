@@ -1,0 +1,40 @@
+---
+SCHEMA: 3
+FORMAT: project-tracker
+ID: EPIC-01KYN3WKC7PH7Q54DDETJBT8TW
+TYPE: epic
+STATUS: DONE
+PRIORITY: null
+SEVERITY: null
+EFFORT: null
+OWNER: null
+CONFIDENCE: Medium
+TAGS: null
+RELATIONS: null
+AFFECTS: null
+LINKS: null
+CREATED_BY: null
+UPDATED_BY: null
+CREATED_AT: '2026-07-28T19:40:37.640063+00:00'
+UPDATED_AT: '2026-07-28T19:40:37.640063+00:00'
+---
+
+# v3.0.0 append-only architecture
+
+## Background
+
+Replace sequential IDs with ULID-based generation (python-ulid, Crockford base32, concurrency-safe). Implement append-only architecture where every state change creates a new entry file linked via supersedes. Remove generated index.md and README.md files — rebuild writes only graph.json. Add update, reopen, and history commands. Introduce git-based isolation: .gitignore for graph.json, auto-install post-merge/post-checkout hooks in tracker init. Add fork detection and chain integrity to validator. Deduplicate stats to chain heads only. Tool decoupled from skill; skill provides OpenCode plugin with lifecycle hooks.
+
+## Investigation
+
+
+## Decision
+
+
+## Implementation
+
+
+## Verification
+
+
+## Follow-up
