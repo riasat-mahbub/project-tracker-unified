@@ -254,17 +254,57 @@
       },
       "reverse": {},
       "affects": {}
+    },
+    "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE": {
+      "name": "",
+      "type": "bug",
+      "status": "PROPOSED",
+      "priority": "High",
+      "relations": {
+        "supersedes": []
+      },
+      "reverse": {
+        "referenced_by": [
+          "BUG-01KYQR3A1D4AMHHWK4STTKPH5M"
+        ],
+        "superseded_by": [
+          "BUG-01KYQR3A1D4AMHHWK4STTKPH5M"
+        ]
+      },
+      "affects": {
+        "files": [
+          "opencode/install.sh",
+          "pi/install.sh",
+          "README.md"
+        ]
+      }
+    },
+    "BUG-01KYQR3A1D4AMHHWK4STTKPH5M": {
+      "name": "",
+      "type": "bug",
+      "status": "DONE",
+      "priority": "High",
+      "relations": {
+        "supersedes": [
+          "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE"
+        ]
+      },
+      "reverse": {},
+      "affects": {}
     }
   },
   "chain_heads": {
+    "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE": "BUG-01KYQR3A1D4AMHHWK4STTKPH5M",
     "FEAT-01KYQQN6FFREDANBV87MACR70Z": "FEAT-01KYQQNN200VED6FRVAQJRP9ZR"
   },
   "files_index": {
     "README.md": [
-      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z",
+      "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE"
     ],
     "opencode/install.sh": [
-      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z",
+      "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE"
     ],
     "opencode/manifest.yaml": [
       "FEAT-01KYQQN6FFREDANBV87MACR70Z"
@@ -291,7 +331,8 @@
       "FEAT-01KYQQN6FFREDANBV87MACR70Z"
     ],
     "pi/install.sh": [
-      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z",
+      "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE"
     ]
   },
   "entry_commits": {
@@ -314,7 +355,9 @@
     "FEAT-01KYN6RCX4TBEZ1HAMWGNYB3GP": [],
     "FEAT-01KYN963ZRRR2MKNSK19K1HZEC": [],
     "FEAT-01KYQQN6FFREDANBV87MACR70Z": [],
-    "FEAT-01KYQQNN200VED6FRVAQJRP9ZR": []
+    "FEAT-01KYQQNN200VED6FRVAQJRP9ZR": [],
+    "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE": [],
+    "BUG-01KYQR3A1D4AMHHWK4STTKPH5M": []
   },
   "commit_files": {}
 }

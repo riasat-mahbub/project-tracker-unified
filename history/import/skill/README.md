@@ -22,6 +22,18 @@ Verify:
 
     tracker --help
 
+### Skill directory convention
+
+Each platform uses its **own** skill directory:
+- OpenCode → `~/.opencode/skills/`
+- Pi → `~/.pi/agent/skills/`
+
+The shared `~/.agents/skills/` is **not used**. OpenCode and Pi have
+incompatible SKILL.md frontmatter (`runAs: inline` is OpenCode-only), so
+they must live in separate platform-specific directories to avoid conflicts.
+Both install scripts automatically clean up any stale `~/.agents/skills/project-tracker`
+symlinks from the pre-restructure layout.
+
 ---
 
 ## OpenCode version
