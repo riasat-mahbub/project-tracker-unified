@@ -40,7 +40,7 @@ This creates the directory structure, `.gitignore` (ignores `graph.json`),
 installs git hooks (`post-merge`, `post-checkout` to auto-rebuild), and
 writes the entry template.
 
-Then write tracker-loading instructions into AGENTS.md (OpenCode auto-injects
+Then write tracker-loading instructions into AGENTS.md (the agent auto-injects
 this into every session):
 
     cat >> AGENTS.md << 'TRACKER_EOF'

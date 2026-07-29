@@ -2,23 +2,17 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SKILL_NAME="project-tracker"
-SKILL_TARGET="$HOME/.pi/agent/skills/$SKILL_NAME/SKILL.md"
 SETTINGS_FILE="$HOME/.pi/agent/settings.json"
 
-echo "==> Installing $SKILL_NAME extension + skill for pi ..."
+echo "==> Installing project-tracker extension for pi ..."
 
-# Pi discovers skills from ~/.pi/agent/skills/ (not ~/.agents/skills/).
-# The shared ~/.agents/skills/ directory is used by the OpenCode version
-# (via ~/.opencode/skills -> ~/.agents/skills). Both coexist without conflict
-# because each tool only scans its own platform-specific skill directory.
+# The project-tracker skill lives at ~/.agents/skills/project-tracker (installed
+# by opencode/install.sh, since ~/.opencode/skills -> ~/.agents/skills).
+# Pi discovers skills from ~/.agents/skills/ by default (agentskills.io standard),
+# so there is no need for a separate Pi-specific symlink. The single shared
+# SKILL.md is format-neutral and works for both agents.
 
-# Symlink SKILL.md so pi discovers it as a skill
-mkdir -p "$HOME/.pi/agent/skills/$SKILL_NAME"
-ln -sf "$SCRIPT_DIR/SKILL.md" "$SKILL_TARGET"
-echo "  Symlinked SKILL.md => $SKILL_TARGET"
-
-# 2. Add to pi settings.json so the extension loads
+# Add to pi settings.json so the extension loads
 PACKAGE_PATH="$(realpath "$SCRIPT_DIR")"
 if [ -f "$SETTINGS_FILE" ]; then
   if grep -qF "$PACKAGE_PATH" "$SETTINGS_FILE" 2>/dev/null; then
@@ -39,8 +33,20 @@ else
   echo "  Created settings.json with package"
 fi
 
+# Ensure the shared skill symlink exists (relies on opencode installer)
+SKILL_SYMLINK="$HOME/.opencode/skills/project-tracker"
+AGENTS_LINK="$HOME/.agents/skills/project-tracker"
+if [ ! -L "$SKILL_SYMLINK" ] && [ ! -d "$AGENTS_LINK" ]; then
+  echo ""
+  echo "  WARNING: project-tracker skill not found in ~/.agents/skills/."
+  echo "  Run 'opencode/install.sh' first to install the shared skill."
+fi
+
 echo ""
-echo "==> Done. Restart pi to load the extension and skill."
+echo "==> Done. Restart pi to load the extension."
+echo ""
+echo "    The skill is auto-discovered from ~/.agents/skills/project-tracker."
+echo "    Run opencode/install.sh if it is not yet installed."
 echo ""
 echo "    Also add the AGENTS.md block to your project:"
 echo "      cat >> AGENTS.md << 'TRACKER_EOF'"

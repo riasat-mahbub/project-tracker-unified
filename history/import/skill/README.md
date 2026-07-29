@@ -22,17 +22,18 @@ Verify:
 
     tracker --help
 
-### Skill directory architecture
+### Single shared skill — how it works
 
-`~/.opencode/skills` is typically a symlink to `~/.agents/skills/` (the
-agentskills.io shared directory). The OpenCode version creates its entry
-at `~/.opencode/skills/project-tracker` → `opencode/`, which also appears
-in `~/.agents/skills/project-tracker`.
+Both agents share a **single** `project-tracker` skill entry. No separate
+Pi-specific skill file is needed.
 
-The Pi version uses its **own** platform-specific path
-`~/.pi/agent/skills/project-tracker/`. Pi does **not** scan `~/.agents/skills/`,
-so the OpenCode entry there is invisible to Pi. Each tool discovers skills
-only from its own designated directory — no conflict arises.
+- `~/.opencode/skills` → `~/.agents/skills/` (agentskills.io standard dir)
+- `opencode/install.sh` creates `~/.opencode/skills/project-tracker` → `opencode/`
+- Pi discovers skills from `~/.agents/skills/` by default, so it finds the
+  same entry. The `SKILL.md` frontmatter is format-neutral — `runAs: inline`
+  is ignored by Pi.
+- The Pi extension (`pi/index.ts`) provides only lifecycle hooks; no
+  Pi-specific skill file is loaded, so there is no name collision.
 
 ---
 
@@ -70,24 +71,28 @@ Restart OpenCode to load the extension. See [`opencode/SKILL.md`](opencode/SKILL
 
 ## Pi version
 
-Location: [`pi/`](pi/) — extension + skill
+Location: [`pi/`](pi/) — extension only (skill is shared)
 
 ### Layers
 
 - **Extension** (`pi/index.ts`) — lifecycle hooks via `ExtensionAPI`:
   `session_start` rebuild/validate, `tool_call` affects prompts,
   `agent_settled` auto-commit
-- **Skill** (`pi/SKILL.md`) — agent instructions: type selection guide,
-  workflows, command reference
+- **Skill** — uses the shared entry at `~/.agents/skills/project-tracker`
+  (installed by `opencode/install.sh`). No separate Pi skill file.
 
 ### Install
 
-```bash
-./pi/install.sh
-```
+1. Install the shared skill first:
+   ```bash
+   ./opencode/install.sh
+   ```
+2. Install the Pi extension:
+   ```bash
+   ./pi/install.sh
+   ```
 
-This symlinks `SKILL.md` to `~/.pi/agent/skills/project-tracker/` and adds
-the extension path to `~/.pi/agent/settings.json`.
+`pi/install.sh` adds the extension path to `~/.pi/agent/settings.json`.
 
 Then add the AGENTS.md block to your project:
 
@@ -102,7 +107,9 @@ This project uses a file-based project knowledge graph in tracker/.
 TRACKER_EOF
 ```
 
-Restart pi to load the extension. See [`pi/SKILL.md`](pi/SKILL.md) for workflow docs.
+Restart pi to load the extension. The skill is auto-discovered from
+`~/.agents/skills/project-tracker/`. See [`opencode/SKILL.md`](opencode/SKILL.md)
+for workflow docs.
 
 ---
 
@@ -117,4 +124,4 @@ Entry types: `bug`, `feature`, `adr`, `task`, `epic`, `doc`
 
 Auto-rebuild and auto-commit run on session start, file writes, and idle.
 
-Full workflow reference: [`opencode/SKILL.md`](opencode/SKILL.md) · [`pi/SKILL.md`](pi/SKILL.md)
+Full workflow reference: [`opencode/SKILL.md`](opencode/SKILL.md) (shared by both agents)
