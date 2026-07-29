@@ -289,12 +289,33 @@
           "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE"
         ]
       },
+      "reverse": {
+        "referenced_by": [
+          "BUG-01KYQR7V0YRR3AHTPM44648QYW"
+        ],
+        "superseded_by": [
+          "BUG-01KYQR7V0YRR3AHTPM44648QYW"
+        ]
+      },
+      "affects": {}
+    },
+    "BUG-01KYQR7V0YRR3AHTPM44648QYW": {
+      "name": "",
+      "type": "bug",
+      "status": "DONE",
+      "priority": "High",
+      "relations": {
+        "supersedes": [
+          "BUG-01KYQR3A1D4AMHHWK4STTKPH5M"
+        ]
+      },
       "reverse": {},
       "affects": {}
     }
   },
   "chain_heads": {
-    "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE": "BUG-01KYQR3A1D4AMHHWK4STTKPH5M",
+    "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE": "BUG-01KYQR7V0YRR3AHTPM44648QYW",
+    "BUG-01KYQR3A1D4AMHHWK4STTKPH5M": "BUG-01KYQR7V0YRR3AHTPM44648QYW",
     "FEAT-01KYQQN6FFREDANBV87MACR70Z": "FEAT-01KYQQNN200VED6FRVAQJRP9ZR"
   },
   "files_index": {
@@ -357,7 +378,8 @@
     "FEAT-01KYQQN6FFREDANBV87MACR70Z": [],
     "FEAT-01KYQQNN200VED6FRVAQJRP9ZR": [],
     "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE": [],
-    "BUG-01KYQR3A1D4AMHHWK4STTKPH5M": []
+    "BUG-01KYQR3A1D4AMHHWK4STTKPH5M": [],
+    "BUG-01KYQR7V0YRR3AHTPM44648QYW": []
   },
   "commit_files": {}
 }

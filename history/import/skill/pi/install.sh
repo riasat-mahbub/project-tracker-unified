@@ -4,21 +4,16 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_NAME="project-tracker"
 SKILL_TARGET="$HOME/.pi/agent/skills/$SKILL_NAME/SKILL.md"
-STALE_AGENTS_LINK="$HOME/.agents/skills/$SKILL_NAME"
 SETTINGS_FILE="$HOME/.pi/agent/settings.json"
 
 echo "==> Installing $SKILL_NAME extension + skill for pi ..."
 
-# 0. Clean up stale ~/.agents/skills/project-tracker from pre-restructure layout
-#    OpenCode and Pi use incompatible SKILL.md frontmatter, so they must live in
-#    separate platform-specific directories (not the shared ~/.agents/skills/).
-if [ -L "$STALE_AGENTS_LINK" ] || [ -f "$STALE_AGENTS_LINK" ]; then
-  echo "  Removing stale $STALE_AGENTS_LINK (shared ~/.agents/ is not used; "
-  echo "           installers place skills in platform-specific directories)"
-  rm -f "$STALE_AGENTS_LINK"
-fi
+# Pi discovers skills from ~/.pi/agent/skills/ (not ~/.agents/skills/).
+# The shared ~/.agents/skills/ directory is used by the OpenCode version
+# (via ~/.opencode/skills -> ~/.agents/skills). Both coexist without conflict
+# because each tool only scans its own platform-specific skill directory.
 
-# 1. Symlink SKILL.md so pi discovers it as a skill
+# Symlink SKILL.md so pi discovers it as a skill
 mkdir -p "$HOME/.pi/agent/skills/$SKILL_NAME"
 ln -sf "$SCRIPT_DIR/SKILL.md" "$SKILL_TARGET"
 echo "  Symlinked SKILL.md => $SKILL_TARGET"
