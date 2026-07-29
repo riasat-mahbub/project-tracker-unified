@@ -211,10 +211,89 @@
       "relations": {},
       "reverse": {},
       "affects": {}
+    },
+    "FEAT-01KYQQN6FFREDANBV87MACR70Z": {
+      "name": "",
+      "type": "feature",
+      "status": "PROPOSED",
+      "priority": "High",
+      "relations": {},
+      "reverse": {
+        "referenced_by": [
+          "FEAT-01KYQQNN200VED6FRVAQJRP9ZR"
+        ],
+        "superseded_by": [
+          "FEAT-01KYQQNN200VED6FRVAQJRP9ZR"
+        ]
+      },
+      "affects": {
+        "files": [
+          "README.md",
+          "opencode/install.sh",
+          "opencode/manifest.yaml",
+          "opencode/package.json",
+          "opencode/plugin/project-tracker.js",
+          "opencode/SKILL.md",
+          "pi/index.ts",
+          "pi/SKILL.md",
+          "pi/manifest.yaml",
+          "pi/package.json",
+          "pi/install.sh"
+        ]
+      }
+    },
+    "FEAT-01KYQQNN200VED6FRVAQJRP9ZR": {
+      "name": "",
+      "type": "feature",
+      "status": "DONE",
+      "priority": "High",
+      "relations": {
+        "supersedes": [
+          "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+        ]
+      },
+      "reverse": {},
+      "affects": {}
     }
   },
-  "chain_heads": {},
-  "files_index": {},
+  "chain_heads": {
+    "FEAT-01KYQQN6FFREDANBV87MACR70Z": "FEAT-01KYQQNN200VED6FRVAQJRP9ZR"
+  },
+  "files_index": {
+    "README.md": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "opencode/install.sh": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "opencode/manifest.yaml": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "opencode/package.json": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "opencode/plugin/project-tracker.js": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "opencode/SKILL.md": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "pi/index.ts": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "pi/SKILL.md": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "pi/manifest.yaml": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "pi/package.json": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "pi/install.sh": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ]
+  },
   "entry_commits": {
     "EPIC-01KYN3ZQ7G02A0YVFTGHC6H87A": [],
     "ADR-01KYMTJHMRF0V2P738A35RAM8A": [],
@@ -233,7 +312,9 @@
     "FEAT-01KYN3ZQEDN29KK3NEA5PXPJT6": [],
     "FEAT-01KYN6R98WK0PM4G1V7TKVE1RR": [],
     "FEAT-01KYN6RCX4TBEZ1HAMWGNYB3GP": [],
-    "FEAT-01KYN963ZRRR2MKNSK19K1HZEC": []
+    "FEAT-01KYN963ZRRR2MKNSK19K1HZEC": [],
+    "FEAT-01KYQQN6FFREDANBV87MACR70Z": [],
+    "FEAT-01KYQQNN200VED6FRVAQJRP9ZR": []
   },
   "commit_files": {}
 }

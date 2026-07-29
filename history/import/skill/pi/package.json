@@ -1,0 +1,13 @@
+{
+  "name": "pi-project-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.ts",
+  "description": "File-based append-only project knowledge graph for pi — bugs, features, decisions, tasks, epics. Auto-rebuild, affects prompts, auto-commit.",
+  "license": "MIT",
+  "keywords": ["pi-package", "pi-extension", "project-tracker", "knowledge-graph"],
+  "pi": {
+    "extensions": ["./index.ts"]
+  }
+}

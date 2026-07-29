@@ -1,22 +1,19 @@
 # project-tracker-skill
 
-An OpenCode **plugin + skill** for maintaining a file-based project
-knowledge graph. Every bug, feature, decision (ADR), task, and epic lives
-as a Markdown file with YAML frontmatter. A `tracker rebuild` generates
-dashboards, a JSON adjacency graph, and automatic backlinks.
+A **file-based project knowledge graph** for AI coding assistants.
+Every bug, feature, decision (ADR), task, and epic lives as a Markdown file
+with YAML frontmatter. `tracker rebuild` generates a JSON adjacency graph
+with automatic backlinks.
 
-It works in two layers:
-- **Plugin** — lifecycle hooks: auto-rebuild on session start, `affects`
-  prompts before file writes, auto-commit tracker changes on idle
-- **Skill** — inline agent instructions: type selection guide, workflows
-  for creating/updating/closing entries, command reference
+Supports **OpenCode** and **Pi** coding agents via platform-specific
+extensions.
 
-**The `tracker` CLI tool is a required dependency. Neither layer can run
-without it.**
+## Prerequisites
 
-## Install the CLI tool
+The `tracker` CLI tool is required by both versions:
 
 ```bash
+pip install pyyaml python-ulid
 git clone git@github.com:riasat-mahbub/project-tracker-graph.git ~/Projects/project-tracker-graph
 pip install -e ~/Projects/project-tracker-graph
 ```
@@ -25,52 +22,87 @@ Verify:
 
     tracker --help
 
-## Install the plugin
+---
 
-### Per-project (recommended — via `tracker init`)
+## OpenCode version
 
-Run `tracker init` in your project. It automatically deploys the plugin
-into `.opencode/plugins/project-tracker.js`.
+Location: [`opencode/`](opencode/) — plugin + skill
 
-    cd my-project && tracker init
+### Layers
 
-The plugin auto-loads on every OpenCode session.
+- **Plugin** (`opencode/plugin/project-tracker.js`) — lifecycle hooks:
+  auto-rebuild on session start, `affects` prompts before file writes,
+  auto-commit tracker changes on idle
+- **Skill** (`opencode/SKILL.md`) — inline agent instructions: type
+  selection guide, workflows, command reference
 
-### Per-project (manual — via `opencode.json`)
-
-Add to your project's `opencode.json`:
-
-```json
-{
-  "plugin": ["./path/to/project-tracker-skill"]
-}
-```
-
-### Global (via npm local install)
+### Install
 
 ```bash
-cd /path/to/project-tracker-skill && npm link
+./opencode/install.sh
 ```
 
-Then add to `~/.config/opencode/opencode.json`:
-
-```json
-{
-  "plugin": ["project-tracker-skill"]
-}
-```
-
-## Install the skill (optional)
-
-The skill provides agent instructions (type selection, workflows). Install
-alongside the plugin for the full experience:
+Or manually:
 
 ```bash
-ln -sfn $(pwd) ~/.opencode/skills/project-tracker
+# Skill (required for agent guidance)
+ln -sfn "$(pwd)/opencode" ~/.opencode/skills/project-tracker
+
+# Plugin (required for automation)
+cp opencode/plugin/project-tracker.js .opencode/plugins/
 ```
 
-Restart your agent session to discover the skill.
+Restart OpenCode to load the extension. See [`opencode/SKILL.md`](opencode/SKILL.md) for workflow docs.
+
+---
+
+## Pi version
+
+Location: [`pi/`](pi/) — extension + skill
+
+### Layers
+
+- **Extension** (`pi/index.ts`) — lifecycle hooks via `ExtensionAPI`:
+  `session_start` rebuild/validate, `tool_call` affects prompts,
+  `agent_settled` auto-commit
+- **Skill** (`pi/SKILL.md`) — agent instructions: type selection guide,
+  workflows, command reference
+
+### Install
+
+```bash
+./pi/install.sh
+```
+
+This symlinks `SKILL.md` to `~/.pi/agent/skills/project-tracker/` and adds
+the extension path to `~/.pi/agent/settings.json`.
+
+Then add the AGENTS.md block to your project:
+
+```bash
+cat >> AGENTS.md << 'TRACKER_EOF'
+
+## Required skill: project-tracker
+
+This project uses a file-based project knowledge graph in tracker/.
+- Before editing: search for related entries (`tracker search <topic>`)
+- After editing: update entries and rebuild (`tracker update <id> --status ... --note "..."`, `tracker rebuild && tracker validate`)
+TRACKER_EOF
+```
+
+Restart pi to load the extension. See [`pi/SKILL.md`](pi/SKILL.md) for workflow docs.
+
+---
 
 ## Usage
 
-See [SKILL.md](SKILL.md) for workflows, type selection guide, and command reference.
+1. **Initialize** — `cd my-project && tracker init` (scaffolds tracker/)
+2. **Create entries** — `tracker new bug "..." --description "..."`
+3. **Update entries** — `tracker update <id> --status DONE --note "..."`
+4. **Rebuild graph** — `tracker rebuild && tracker validate`
+
+Entry types: `bug`, `feature`, `adr`, `task`, `epic`, `doc`
+
+Auto-rebuild and auto-commit run on session start, file writes, and idle.
+
+Full workflow reference: [`opencode/SKILL.md`](opencode/SKILL.md) · [`pi/SKILL.md`](pi/SKILL.md)
