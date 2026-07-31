@@ -7,22 +7,44 @@ set -euo pipefail
 
 PY="python3"
 
+# Detect an externally-managed Python (PEP 668: Debian/Ubuntu 23.04+ refuse
+# bare pip installs). Prefer a venv in the graph dir; fall back to --user.
+if "$PY" -m pip --version >/dev/null 2>&1; then
+  if "$PY" -m pip install --dry-run pyyaml >/dev/null 2>&1; then
+    PIP_ARGS=()
+  elif "$PY" -m pip install --user --dry-run pyyaml >/dev/null 2>&1; then
+    PIP_ARGS=(--user)
+  else
+    VENV_DIR="${PROJECT_TRACKER_GRAPH_DIR:-$HOME/Projects/project-tracker-graph}/.venv"
+    echo "PEP 668 environment detected — creating venv at $VENV_DIR"
+    "$PY" -m venv "$VENV_DIR"
+    # shellcheck disable=SC1091
+    source "$VENV_DIR/bin/activate"
+    PIP_ARGS=()
+  fi
+else
+  PIP_ARGS=()
+fi
+
 echo "=== Installing tracker CLI (project-tracker-graph) ==="
 
 if ! "$PY" -c "import yaml, ulid" 2>/dev/null; then
   echo "Installing Python deps (pyyaml, python-ulid)..."
-  "$PY" -m pip install pyyaml python-ulid
+  "$PY" -m pip install "${PIP_ARGS[@]}" pyyaml python-ulid
 fi
 
 GRAPH_DIR="${PROJECT_TRACKER_GRAPH_DIR:-$HOME/Projects/project-tracker-graph}"
 if [ ! -d "$GRAPH_DIR" ]; then
   echo "Cloning project-tracker-graph to $GRAPH_DIR..."
   mkdir -p "$(dirname "$GRAPH_DIR")"
-  git clone git@github.com:riasat-mahbub/project-tracker-graph.git "$GRAPH_DIR"
+  if ! git clone git@github.com:riasat-mahbub/project-tracker-graph.git "$GRAPH_DIR" 2>/dev/null; then
+    echo "SSH clone failed — falling back to HTTPS..."
+    git clone https://github.com/riasat-mahbub/project-tracker-graph.git "$GRAPH_DIR"
+  fi
 fi
 
 echo "Installing project-tracker-graph (pip install -e)..."
-"$PY" -m pip install -e "$GRAPH_DIR"
+"$PY" -m pip install "${PIP_ARGS[@]}" -e "$GRAPH_DIR"
 
 if ! command -v tracker >/dev/null 2>&1; then
   echo "WARN: 'tracker' not found on PATH after install. Ensure ~/.local/bin (or the script's bin dir) is on your PATH."

@@ -1,4 +1,5 @@
 import { type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { existsSync } from "node:fs";
 
 // Vendored from riasat-mahbub/project-tracker-skill (pi/index.ts).
 // Lifecycle hooks that drive the `tracker` CLI (project-tracker-graph):
@@ -36,11 +37,15 @@ export default function (pi: ExtensionAPI) {
 
   /* ---- tool_call: before write/edit, show tracker entries that affect the file ---- */
   pi.on("tool_call", async (event, ctx) => {
-    const writeTools = new Set(["write", "edit"]);
+    const writeTools = new Set(["write", "Write", "edit", "Edit"]);
     if (!writeTools.has(event.toolName)) return;
 
     const filePath = targetPath((event as any).input);
     if (!filePath) return;
+
+    // Brand-new files have no tracker history — don't hint "nothing affects
+    // this file" on every creation.
+    if (!existsSync(filePath)) return;
 
     try {
       const { stdout } = await pi.exec("tracker", trackerArgs("affects", filePath), {
@@ -77,10 +82,14 @@ export default function (pi: ExtensionAPI) {
       });
       if (stdout.toString().trim()) {
         await pi.exec("git", ["add", `${TRACKER_DIR}/`], { cwd: ctx.cwd, timeout: 10_000 });
-        await pi.exec("git", ["commit", "-m", "tracker: auto-sync [skip ci]"], {
-          cwd: ctx.cwd,
-          timeout: 10_000,
-        });
+        // Pathspec commit: only tracker/ changes are committed — unrelated
+        // files the user has staged for their own commit stay untouched.
+        // Disable gpg signing so a headless commit can't hang on a pin prompt.
+        await pi.exec(
+          "git",
+          ["-c", "commit.gpgsign=false", "commit", "-m", "tracker: auto-sync [skip ci]", "--", `${TRACKER_DIR}/`],
+          { cwd: ctx.cwd, timeout: 10_000 },
+        );
       }
     } catch {
       /* not a git repo or nothing to commit */
