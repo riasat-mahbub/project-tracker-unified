@@ -46,6 +46,28 @@ fi
 echo "Installing project-tracker-graph (pip install -e)..."
 "$PY" -m pip install "${PIP_ARGS[@]}" -e "$GRAPH_DIR"
 
+# The check must reflect the PARENT shell, not this subshell: with a PEP 668
+# venv the activation above puts $VENV_DIR/bin on PATH here, so `command -v
+# tracker` succeeds — but when this subshell exits the venv is gone and the
+# hooks silently no-op. Detect that case and tell the user how to fix PATH.
+if [ -n "${VENV_DIR:-}" ] && [ -x "$VENV_DIR/bin/tracker" ]; then
+  case ":$PATH:" in
+    *":$VENV_DIR/bin:"*)
+      # Only reachable if the user sourced the venv outside — genuinely on PATH.
+      ;;
+    *)
+      echo "WARN: tracker was installed into the venv at $VENV_DIR/bin/tracker,"
+      echo "      but that directory is NOT on your persistent PATH (the venv"
+      echo "      activation dies with this install subshell)."
+      echo "      Add it to your shell profile, e.g.:"
+      echo "        echo 'export PATH=\"$VENV_DIR/bin:\$PATH\"' >> ~/.bashrc"
+      echo "      or install with a non-venv pip (--user) so the CLI lands in"
+      echo "      ~/.local/bin instead."
+      exit 1
+      ;;
+  esac
+fi
+
 if ! command -v tracker >/dev/null 2>&1; then
   echo "WARN: 'tracker' not found on PATH after install. Ensure ~/.local/bin (or the script's bin dir) is on your PATH."
   exit 1

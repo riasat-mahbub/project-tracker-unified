@@ -1,5 +1,6 @@
 import { type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { existsSync } from "node:fs";
+import { join } from "node:path";
 
 // Vendored from riasat-mahbub/project-tracker-skill (pi/index.ts).
 // Lifecycle hooks that drive the `tracker` CLI (project-tracker-graph):
@@ -43,18 +44,23 @@ export default function (pi: ExtensionAPI) {
     const filePath = targetPath((event as any).input);
     if (!filePath) return;
 
+    // Resolve relative paths against the SAME cwd the tracker command uses —
+    // existsSync alone resolves against pi's process cwd, which can differ
+    // from ctx.cwd and either miss the file or hint about the wrong one.
+    const resolved = filePath.startsWith("/") ? filePath : join(ctx.cwd, filePath);
+
     // Brand-new files have no tracker history — don't hint "nothing affects
     // this file" on every creation.
-    if (!existsSync(filePath)) return;
+    if (!existsSync(resolved)) return;
 
     try {
-      const { stdout } = await pi.exec("tracker", trackerArgs("affects", filePath), {
+      const { stdout } = await pi.exec("tracker", trackerArgs("affects", resolved), {
         cwd: ctx.cwd,
         timeout: 10_000,
       });
       const text = stdout.toString().trim();
       if (text) {
-        ctx.ui.notify(`Tracker entries affecting ${filePath}:\n${text}`, "info");
+        ctx.ui.notify(`Tracker entries affecting ${resolved}:\n${text}`, "info");
       }
     } catch {
       /* tracker not initialised */

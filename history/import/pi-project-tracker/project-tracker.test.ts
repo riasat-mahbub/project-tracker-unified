@@ -79,6 +79,20 @@ describe("tool_call hook", () => {
     }
   });
 
+  it("resolves relative paths against ctx.cwd for both existsSync and affects (BUG-01KYXG69M3C8)", async () => {
+    writeFileSync(join(dir, "rel.ts"), "x");
+    const { pi, execCalls } = makePi([{ stdout: "TASK-01KYXG69M3C88QWMRNFSZQHRTC affects rel.ts" }]);
+    const handlers = handlersOf(pi);
+    const notify = vi.fn();
+    await handlers.get("tool_call")!(
+      { toolName: "write", input: { path: "rel.ts" } },
+      { cwd: dir, ui: { notify } } as never,
+    );
+    const expected = join(dir, "rel.ts");
+    expect(execCalls[0].args).toEqual(["--tracker-dir", "tracker", "affects", expected]);
+    expect(notify).toHaveBeenCalledWith(`Tracker entries affecting ${expected}:\nTASK-01KYXG69M3C88QWMRNFSZQHRTC affects rel.ts`, "info");
+  });
+
   it("skips new files that don't exist yet", async () => {
     const { pi, execCalls } = makePi([{}]);
     const handlers = handlersOf(pi);
