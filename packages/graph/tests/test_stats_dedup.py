@@ -13,10 +13,10 @@ def _mk_tracker(tmp_path):
 
 def test_stats_dedup_chain_heads(tmp_path):
     td = _mk_tracker(tmp_path)
-    root = create_entry(td, "bug", "Bug A")
-    v2 = create_entry(td, "bug", "Bug A v2", supersedes=root["id"], status="IN_PROGRESS")
-    create_entry(td, "bug", "Bug A done", supersedes=v2["id"], status="DONE")
-    create_entry(td, "feature", "Feature standalone")
+    root = create_entry(td, "bug", "Bug A", description="a")
+    v2 = create_entry(td, "bug", "Bug A v2", supersedes=root["id"], status="IN_PROGRESS", note="v2")
+    create_entry(td, "bug", "Bug A done", supersedes=v2["id"], status="DONE", note="done")
+    create_entry(td, "feature", "Feature standalone", description="f")
 
     from tracker import Tracker
     t = Tracker(tmp_path)
@@ -31,7 +31,7 @@ def test_stats_dedup_chain_heads(tmp_path):
 
 def test_stats_no_chain_single_entry(tmp_path):
     td = _mk_tracker(tmp_path)
-    create_entry(td, "bug", "Single bug")
+    create_entry(td, "bug", "Single bug", description="lone")
     from tracker import Tracker
     t = Tracker(tmp_path)
     stats = t.stats()

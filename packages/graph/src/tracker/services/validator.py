@@ -104,6 +104,11 @@ class TrackerValidator:
                 if not isinstance(targets, list):
                     self.errors.append({"path": str(rel), "field": f"RELATIONS.{rel_type}", "issue": "must be a list"})
 
+        body = entry.get("body", "") or ""
+        if not body.strip():
+            self.errors.append({"path": str(rel), "field": "body", "issue": "empty body — entries must have non-empty content"})
+
+
     def _check_duplicate_ids(self) -> None:
         seen: dict[str, list[Path]] = {}
         for entry in self.entries:

@@ -11,22 +11,33 @@ def cmd_new(args) -> None:
     root = find_tracker_root()
     type_ = args.type
     name = args.name
-    entry = create_entry(
-        root, type_, name,
-        summary=args.summary,
-        status=args.status or "PROPOSED",
-        tags=args.tags,
-        priority=getattr(args, "priority", None),
-        severity=getattr(args, "severity", None),
-        effort=getattr(args, "effort", None),
-        owner=getattr(args, "owner", None),
-        description=args.description,
-    )
+    try:
+        entry = create_entry(
+            root, type_, name,
+            summary=args.summary,
+            status=args.status or "PROPOSED",
+            tags=args.tags,
+            priority=getattr(args, "priority", None),
+            severity=getattr(args, "severity", None),
+            effort=getattr(args, "effort", None),
+            owner=getattr(args, "owner", None),
+            description=args.description,
+        )
+    except ValueError as e:
+        raise SystemExit(str(e))
     print(f"Created {entry['path']}")
 
 
 def create_entry(tracker_dir: Path, type_: str, name: str,
                  *, supersedes: str | None = None, **kw) -> dict[str, Any]:
+    description = (kw.get("description") or "").strip()
+    note = (kw.get("note", "") or "").strip()
+    if not description and not note:
+        raise ValueError(
+            "Cannot create entry with empty body. "
+            "Pass --description (for new entries) or --note/--resolution (for updates/closes)."
+        )
+
     folder = tracker_dir / TYPE_TO_FOLDER[type_]
     folder.mkdir(parents=True, exist_ok=True)
 
@@ -67,14 +78,8 @@ def create_entry(tracker_dir: Path, type_: str, name: str,
         "UPDATED_AT": now,
     }
 
-    description = kw.get("description")
-    note = kw.get("note", "")
-    if description:
-        body = f"# {name}\n\n## Background\n\n{description}\n\n## Investigation\n\n\n## Decision\n\n\n## Implementation\n\n\n## Verification\n\n\n## Follow-up\n"
-    elif note:
-        body = f"# {name}\n\n## Background\n\n{note}\n\n## Investigation\n\n\n## Decision\n\n\n## Implementation\n\n\n## Verification\n\n\n## Follow-up\n"
-    else:
-        body = f"# {name}\n\n## Background\n\n\n## Investigation\n\n\n## Decision\n\n\n## Implementation\n\n\n## Verification\n\n\n## Follow-up\n"
+    intro = description or note
+    body = f"# {name}\n\n## Background\n\n{intro}\n\n## Investigation\n\n\n## Decision\n\n\n## Implementation\n\n\n## Verification\n\n\n## Follow-up\n"
 
     from tracker.parsers.frontmatter import format_entry
     path.write_text(format_entry(metadata, body), encoding="utf-8")

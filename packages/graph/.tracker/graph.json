@@ -779,6 +779,15 @@
       },
       "reverse": {},
       "affects": {}
+    },
+    "DOC-01M0106ZG0XD1N75AR5BBG7RX4": {
+      "name": "",
+      "type": "doc",
+      "status": "PROPOSED",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
     }
   },
   "chain_heads": {
@@ -829,7 +838,8 @@
     "BUG-01KYN3VHWEN3ZM8QSAB9SV5M8R": [],
     "BUG-01KYN3VHYMDR9JHPXQADJFZDDG": [],
     "BUG-01KYN9B0FDPPN0SW9VQ00WAETK": [],
-    "BUG-01KYN9B71X5MZ5ABNVM9RQN2Q3": []
+    "BUG-01KYN9B71X5MZ5ABNVM9RQN2Q3": [],
+    "DOC-01M0106ZG0XD1N75AR5BBG7RX4": []
   },
   "commit_files": {}
 }

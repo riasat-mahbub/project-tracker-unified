@@ -2,9 +2,9 @@
 
 A Python tool and library for maintaining a file-based project knowledge graph.
 Every bug, feature, decision (ADR), task, epic, and doc lives as a Markdown file
-with YAML frontmatter.  A `rebuild` step generates dashboards, a JSON adjacency
-graph, and automatic backlinks so coding agents can walk the project structure
-without parsing every file.
+with YAML frontmatter.  A `rebuild` step writes a JSON adjacency graph
+(`graph.json`) with computed backlinks in `nodes[...].reverse`, so coding agents
+can walk the project structure without parsing every file.
 
 ## Quickstart
 
@@ -37,13 +37,10 @@ tracker close BUG-001 --resolution "Fixed with write lock"
 # Validate everything
 tracker validate
 
-# Regenerate dashboards, graph.json, and backlinks
+# Regenerate graph.json (backlinks live in `nodes[...].reverse` inside graph.json)
 tracker rebuild
 
-# Upgrade from tracker v1 format
-tracker migrate
-
-# Auto-fix common issues
+# Validate and rebuild; reports warnings and errors without mutating entries
 tracker doctor
 
 # Search
@@ -81,7 +78,6 @@ stats = t.stats()
 
 ```
 tracker/
-├── README.md              # generated dashboard
 ├── _template.md            # entry template
 ├── graph.json              # generated adjacency list
 ├── bugs/                   # BUG-001-*.md

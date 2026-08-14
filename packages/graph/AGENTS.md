@@ -2,7 +2,7 @@
 
 ## Project overview
 
-Project-Tracker-Graph is a Python CLI and library that maintains a file-based project knowledge graph. Bugs, features, ADRs, tasks, epics, and docs live as Markdown files with YAML frontmatter. A `rebuild` step generates dashboards, `graph.json`, and backlinks.
+Project-Tracker-Graph is a Python CLI and library that maintains a file-based project knowledge graph. Bugs, features, ADRs, tasks, epics, and docs live as Markdown files with YAML frontmatter. A `rebuild` step writes `graph.json` with computed backlinks in `nodes[...].reverse`.
 
 **This project dogfoods itself.** Design rationale, decisions, and features are tracked in `.tracker/`. Check `.tracker/decisions/` for ADRs before making design changes.
 
@@ -10,7 +10,7 @@ Project-Tracker-Graph is a Python CLI and library that maintains a file-based pr
 
 ```bash
 pip install -e ".[dev]"              # editable dev install
-python -m pytest                     # run all tests (33 tests, 6 files)
+python -m pytest                     # run all tests (33 tests, 5 files)
 python -m pytest tests/test_search.py::test_single_term   # run a single test
 ```
 

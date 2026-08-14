@@ -47,7 +47,7 @@ def test_generate_ids_sortable():
 
 def test_resolve_id_prefix_exact(tmp_path):
     td = _mk_tracker(tmp_path)
-    create_entry(td, "bug", "Test bug")
+    create_entry(td, "bug", "Test bug", description="x")
 
     from tracker.parsers.frontmatter import scan_entries
     entries = scan_entries(td)
@@ -62,8 +62,8 @@ def test_resolve_id_prefix_exact(tmp_path):
 
 def test_resolve_id_prefix_ambiguous(tmp_path):
     td = _mk_tracker(tmp_path)
-    create_entry(td, "bug", "Test A")
-    create_entry(td, "bug", "Test B")
+    create_entry(td, "bug", "Test A", description="a")
+    create_entry(td, "bug", "Test B", description="b")
 
     from tracker.parsers.frontmatter import scan_entries
     entries = scan_entries(td)
@@ -82,7 +82,7 @@ def test_resolve_id_prefix_not_found(tmp_path):
 
 def test_find_entry_path(tmp_path):
     td = _mk_tracker(tmp_path)
-    result = create_entry(td, "bug", "Find me")
+    result = create_entry(td, "bug", "Find me", description="look here")
     found = find_entry_path(td, result["id"])
     assert found is not None
     assert found.name.startswith(result["id"])
