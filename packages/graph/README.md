@@ -1,7 +1,7 @@
 # project-tracker-graph
 
 A Python tool and library for maintaining a file-based project knowledge graph.
-Every bug, feature, decision (ADR), task, epic, and doc lives as a Markdown file
+Every bug, feature, decision (ADR), and task lives as a Markdown file
 with YAML frontmatter.  A `rebuild` step writes a JSON adjacency graph
 (`graph.json`) with computed backlinks in `nodes[...].reverse`, so coding agents
 can walk the project structure without parsing every file.
@@ -24,32 +24,21 @@ python -m tracker init
 # Scaffold a tracker/ in the current project (also deploys OpenCode plugin)
 tracker init
 
-# Create entries
-tracker new bug "Login race condition" --priority High
-tracker new feature "Bulk export" --effort L
-tracker new adr "Choose Postgres over MySQL" --status DONE
-tracker new task "Audit dependencies" --tags security
-tracker new epic "Authentication rewrite"
+# Create entries (canonical verb)
+tracker create bug "Login race condition" --priority High
+tracker create feature "Bulk export" --effort L
+tracker create adr "Choose Postgres over MySQL" --status DONE
+tracker create task "Audit dependencies" --tags security
 
-# Close an entry
-tracker close BUG-001 --resolution "Fixed with write lock"
+# Update entries (transitions, append-only)
+tracker update BUG-001 --status IN_PROGRESS --note "investigating"
+tracker update BUG-001 --status DONE --resolution "Fixed with write lock" --verified-by alice
 
 # Validate everything
 tracker validate
 
-# Regenerate graph.json (backlinks live in `nodes[...].reverse` inside graph.json)
-tracker rebuild
-
-# Validate and rebuild; reports warnings and errors without mutating entries
-tracker doctor
-
-# Search
-tracker search "authentication"
-
-# Stats
-tracker stats
-```
-
+# Migrate legacy entries (epic->feature, doc->task; relations part_of)
+tracker migrate
 ## OpenCode integration
 
 `tracker init` deploys `.opencode/plugins/project-tracker.js` — an OpenCode plugin
@@ -84,17 +73,14 @@ tracker/
 ├── features/               # FEAT-023-*.md
 ├── decisions/              # ADR-004-*.md
 ├── tasks/                  # TASK-017-*.md
-├── epics/                  # EPIC-001-*.md
-└── docs/                   # DOC-002-*.md
 ```
 
 ## Schema
-
-Every entry uses YAML frontmatter with a Markdown body:
+Every entry uses YAML frontmatter with a Markdown body (SCHEMA 4):
 
 ```yaml
 ---
-SCHEMA: 2
+SCHEMA: 4
 FORMAT: project-tracker
 ID: BUG-001
 TYPE: bug
@@ -112,8 +98,8 @@ RELATIONS:
     - FEAT-018
   blocks:
     - TASK-003
-  epic:
-    - EPIC-001
+  part_of:
+    - FEAT-001
 AFFECTS:
   modules:
     - authentication
@@ -124,22 +110,7 @@ LINKS:
     - abc123f
 CREATED_BY: Human
 UPDATED_BY: Agent
-COMPUTED:
-  referenced_by:
-    - BUG-003
-  epic: EPIC-001
+VERIFIED_BY: alice
 ---
-# Title
-
-## Background
-
-## Investigation
-
-## Decision
-
-## Implementation
-
-## Verification
-
 ## Follow-up
 ```

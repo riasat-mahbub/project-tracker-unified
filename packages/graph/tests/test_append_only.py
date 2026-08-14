@@ -35,7 +35,7 @@ def test_create_entry_schema3(tmp_path):
     result = create_entry(td, "bug", "Test schema", description="schema check")
     entries = scan_entries(td)
     entry = next(e for e in entries if e["metadata"]["ID"] == result["id"])
-    assert entry["metadata"]["SCHEMA"] == 3
+    assert entry["metadata"]["SCHEMA"] == 4
     assert entry["metadata"]["ID"].startswith("BUG-")
     assert len(entry["metadata"]["ID"].split("-")[1]) == 26
 

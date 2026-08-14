@@ -48,8 +48,16 @@ class BM25FSearcher:
             "body": Counter(self._tokenize(body)),
         }
 
-    def search(self, query: str) -> list[dict[str, Any]]:
+    def search(self, query: str, *, type_filter: str | None = None,
+               status_filter: str | None = None,
+               relation_filters: dict[str, str] | None = None) -> list[dict[str, Any]]:
         entries = scan_entries(self.tracker_dir)
+        if relation_filters:
+            entries = self._apply_relation_filters(entries, relation_filters)
+        if type_filter:
+            entries = [e for e in entries if (e["metadata"].get("TYPE") or "").lower() == type_filter.lower()]
+        if status_filter:
+            entries = [e for e in entries if e["metadata"].get("STATUS") == status_filter]
         if not entries:
             return []
 
@@ -106,6 +114,21 @@ class BM25FSearcher:
 
         results.sort(key=lambda r: r["score"], reverse=True)
         return results
+
+    @staticmethod
+    def _apply_relation_filters(entries: list[dict[str, Any]], relation_filters: dict[str, str]) -> list[dict[str, Any]]:
+        """Keep entries whose RELATIONS[rel_type] contains the target ID for each filter pair."""
+        def matches(entry: dict) -> bool:
+            meta = entry["metadata"]
+            relations = meta.get("RELATIONS") or {}
+            for rel_type, target in relation_filters.items():
+                targets = relations.get(rel_type) or []
+                if isinstance(targets, str):
+                    targets = [targets]
+                if target not in targets:
+                    return False
+            return True
+        return [e for e in entries if matches(e)]
 
     @staticmethod
     def _snippet(body: str, query_terms: list[str], context: int = 60) -> str:

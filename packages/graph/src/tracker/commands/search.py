@@ -4,7 +4,17 @@ from tracker.services.searcher import Searcher
 
 def cmd_search(args) -> None:
     root = find_tracker_root()
-    results = Searcher(root).search(args.query)
+    relation_filters: dict[str, str] = {}
+    for rel_type in ("fixes", "part_of", "depends_on", "blocks", "related"):
+        target = getattr(args, rel_type, None)
+        if target:
+            relation_filters[rel_type] = target
+    results = Searcher(root).search(
+        args.query,
+        type_filter=getattr(args, "type_filter", None),
+        status_filter=getattr(args, "status_filter", None),
+        relation_filters=relation_filters or None,
+    )
     if not results:
         print("No results found")
         return

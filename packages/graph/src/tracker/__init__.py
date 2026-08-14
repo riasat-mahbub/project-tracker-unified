@@ -36,8 +36,8 @@ class Tracker:
     def doctor(self) -> dict[str, Any]:
         return Doctor(self.tracker_dir).run()
 
-    def search(self, query: str) -> list[dict[str, Any]]:
-        return Searcher(self.tracker_dir).search(query)
+    def search(self, query: str, **kw) -> list[dict[str, Any]]:
+        return Searcher(self.tracker_dir).search(query, **kw)
 
     def affects(self, path: str) -> list[dict[str, Any]]:
         graph_path = self.tracker_dir / "graph.json"

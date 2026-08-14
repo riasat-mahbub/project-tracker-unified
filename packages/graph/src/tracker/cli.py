@@ -85,6 +85,14 @@ def main(argv: list[str] | None = None) -> None:
 
     p_search = sub.add_parser("search", help="Full-text and field search")
     p_search.add_argument("query")
+    p_search.add_argument("--type", dest="type_filter", default=None, choices=sorted(VALID_TYPES), help="Filter by entry type")
+    p_search.add_argument("--status", dest="status_filter", default=None, choices=sorted(VALID_STATUSES), help="Filter by status")
+    p_search.add_argument("--fixes", default=None, help="Filter: entry has fixes relation to this target ID")
+    p_search.add_argument("--part-of", dest="part_of", default=None, help="Filter: entry has part_of relation to this target ID")
+    p_search.add_argument("--depends-on", dest="depends_on", default=None, help="Filter: entry depends on this target ID")
+    p_search.add_argument("--blocks", default=None, help="Filter: entry blocks this target ID")
+    p_search.add_argument("--related", default=None, help="Filter: entry has related relation to this target ID")
+    p_search.add_argument("--verified-by", dest="verified_by", default=None, help="Filter: entry was verified by this actor")
     p_search.set_defaults(func=lambda a: _import_and_run("search", a))
 
     p_affects = sub.add_parser("affects", help="Find entries that affect a file path")
