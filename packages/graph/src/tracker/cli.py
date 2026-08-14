@@ -71,6 +71,8 @@ def main(argv: list[str] | None = None) -> None:
     p_history = sub.add_parser("history", help="Show full chain of an entry (root to head)")
     p_history.add_argument("id", help="Entry ID prefix (e.g. BUG-01J5Q)")
     p_history.set_defaults(func=lambda a: _import_and_run("history", a))
+    p_migrate = sub.add_parser("migrate", help="Migrate legacy entries (epic->feature+tag, doc->task+tag; relations part_of)")
+    p_migrate.set_defaults(func=lambda a: _import_and_run("migrate", a))
 
     p_val = sub.add_parser("validate", help="Check all entries against schema")
     p_val.set_defaults(func=lambda a: _import_and_run("validate", a))

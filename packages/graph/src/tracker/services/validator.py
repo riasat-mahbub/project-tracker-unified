@@ -66,15 +66,17 @@ class TrackerValidator:
 
         entry_id = str(meta.get("ID", ""))
         type_ = str(meta.get("TYPE", "")).lower()
+        status = str(meta.get("STATUS", ""))
         prefix = entry_id.split("-")[0] if "-" in entry_id else ""
 
         if type_ in TYPE_PREFIXES and prefix != TYPE_PREFIXES[type_]:
             self.warnings.append({"path": str(rel), "field": "ID", "issue": f"ID prefix '{prefix}' does not match type '{type_}' (expected '{TYPE_PREFIXES[type_]}')"})
-
         if type_ not in VALID_TYPES:
-            self.errors.append({"path": str(rel), "field": "TYPE", "issue": f"invalid type '{type_}'"})
-
-        status = str(meta.get("STATUS", ""))
+            err = {"path": str(rel), "field": "TYPE", "issue": f"invalid type '{type_}'"}
+            if self._has_superseding_successor(meta):
+                self.warnings.append({**err, "issue": err["issue"] + " (superseded; legacy type retained for audit trail)"})
+            else:
+                self.errors.append(err)
         if status and status not in VALID_STATUSES:
             self.errors.append({"path": str(rel), "field": "STATUS", "issue": f"invalid status '{status}'"})
 
@@ -108,6 +110,17 @@ class TrackerValidator:
         if not body.strip():
             self.errors.append({"path": str(rel), "field": "body", "issue": "empty body — entries must have non-empty content"})
 
+    def _has_superseding_successor(self, meta: dict) -> bool:
+        """True if any entry in the tracker lists this entry's ID as supersedes."""
+        target = str(meta.get("ID", ""))
+        if not target:
+            return False
+        for other in self.entries:
+            supersedes = (other["metadata"].get("RELATIONS") or {}).get("supersedes", [])
+            if isinstance(supersedes, list) and target in supersedes:
+                return True
+        return False
+
 
     def _check_duplicate_ids(self) -> None:
         seen: dict[str, list[Path]] = {}
@@ -125,7 +138,7 @@ class TrackerValidator:
         if "-" not in eid:
             return
         prefix, uid = eid.split("-", 1)
-        if prefix not in ("BUG", "FEAT", "ADR", "TASK", "EPIC", "DOC"):
+        if prefix not in ("BUG", "FEAT", "ADR", "TASK"):
             self.warnings.append({"path": str(rel), "field": "ID", "issue": f"unexpected type prefix '{prefix}' for SCHEMA 3"})
         if len(uid) != 26:
             self.warnings.append({"path": str(rel), "field": "ID", "issue": f"ULID portion must be 26 chars, got {len(uid)}"})

@@ -6,7 +6,7 @@ from tracker.commands.new import create_entry
 def _mk_tracker(tmp_path):
     td = tmp_path / "tracker"
     td.mkdir()
-    for sub in ("bugs", "features", "decisions", "tasks", "epics", "docs"):
+    for sub in ("bugs", "features", "decisions", "tasks"):
         (td / sub).mkdir()
     return td
 
