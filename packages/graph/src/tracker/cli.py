@@ -1,7 +1,7 @@
 import argparse
 import os
 
-from tracker.models.schema import VALID_TYPES, VALID_STATUSES, VALID_PRIORITIES, VALID_SEVERITIES, VALID_EFFORTS
+from tracker.models.schema import VALID_TYPES, VALID_STATUSES, VALID_PRIORITIES, VALID_SEVERITIES, VALID_EFFORTS, SCHEMA_CURRENT
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -79,11 +79,9 @@ def main(argv: list[str] | None = None) -> None:
 
     p_doctor = sub.add_parser("doctor", help="Validate and auto-fix common issues")
     p_doctor.set_defaults(func=lambda a: _import_and_run("doctor", a))
-
-    from tracker.models.schema import SCHEMA_CURRENT as _SCHEMA_CURRENT
-    p_migrate = sub.add_parser("migrate", help=f"Migrate to target schema (default: {_SCHEMA_CURRENT}); destructive for v1/v2->v3, append-only for v3->v4")
-    p_migrate.add_argument("--to", type=int, default=_SCHEMA_CURRENT, help=f"Target schema version (default: {_SCHEMA_CURRENT})")
-    p_migrate.add_argument("--dry-run", dest="dry_run", action="store_true", help="Print planned changes without writing")
+    p_migrate = sub.add_parser("migrate", help=f"Migrate to target schema (default: {SCHEMA_CURRENT}); destructive for v1/v2->v3, append-only for v3->v4")
+    p_migrate.add_argument("--to", type=int, default=SCHEMA_CURRENT, help=f"Target schema version (default: {SCHEMA_CURRENT})")
+    p_migrate.set_defaults(func=lambda a: _import_and_run("migrate", a))
     p_search = sub.add_parser("search", help="Full-text and field search")
     p_search.add_argument("query")
     p_search.add_argument("--type", dest="type_filter", default=None, choices=sorted(VALID_TYPES), help="Filter by entry type")

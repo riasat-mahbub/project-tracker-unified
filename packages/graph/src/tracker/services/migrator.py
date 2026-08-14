@@ -44,13 +44,21 @@ _STALE_RELATION_DROPS = {"children"}
 
 _V2_ID_RE = re.compile(r"^[A-Z]+-\d{3}$")
 _PREFIX_TO_TYPE = {v: k for k, v in TYPE_PREFIXES.items()}
+_PREFIX_TO_TYPE.update({"EPIC": "epic", "DOC": "doc"})
+_LEGACY_PREFIX = {"epic": "EPIC", "doc": "DOC"}
 
+
+def _generate_id_for(type_: str) -> str:
+    import ulid
+    prefix = _LEGACY_PREFIX.get(type_, TYPE_PREFIXES.get(type_))
+    if not prefix:
+        raise KeyError(type_)
+    return f"{prefix}-{ulid.ULID()}"
 
 def _slugify(name: str) -> str:
     slug = name.strip().lower()
     slug = re.sub(r"[^a-z0-9]+", "-", slug)
     return slug.strip("-")
-
 
 def _write_entry(path: Path, metadata: dict, body: str) -> None:
     from tracker.parsers.frontmatter import format_entry
@@ -182,6 +190,8 @@ class TrackerMigrator:
                     new_relations[subsection].append(ref)
             if new_links:
                 meta["LINKS"] = new_links
+            elif new_relations:
+                meta.pop("LINKS", None)
             if new_relations:
                 existing = meta.get("RELATIONS", {}) or {}
                 for k, v in new_relations.items():
@@ -241,7 +251,7 @@ class TrackerMigrator:
             type_ = _PREFIX_TO_TYPE.get(prefix)
             if not type_:
                 continue
-            id_map[old_id] = generate_id(type_)
+            id_map[old_id] = _generate_id_for(type_)
         return id_map
 
     def _migrate_file_v2_to_v3(self, path: Path, id_map: dict[str, str], parse_entry) -> None:
@@ -418,7 +428,7 @@ class TrackerMigrator:
         new_relations: dict | None,
         preserve_type: bool = False,
     ) -> dict:
-        new_id = generate_id(new_type)
+        new_id = _generate_id_for(new_type)
         folder = self.tracker_dir / TYPE_TO_FOLDER[new_type]
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / f"{new_id}-{_slugify(name)}.md"
