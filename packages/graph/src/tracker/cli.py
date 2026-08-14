@@ -71,9 +71,6 @@ def main(argv: list[str] | None = None) -> None:
     p_history = sub.add_parser("history", help="Show full chain of an entry (root to head)")
     p_history.add_argument("id", help="Entry ID prefix (e.g. BUG-01J5Q)")
     p_history.set_defaults(func=lambda a: _import_and_run("history", a))
-    p_migrate = sub.add_parser("migrate", help="Migrate legacy entries (epic->feature+tag, doc->task+tag; relations part_of)")
-    p_migrate.set_defaults(func=lambda a: _import_and_run("migrate", a))
-
     p_val = sub.add_parser("validate", help="Check all entries against schema")
     p_val.set_defaults(func=lambda a: _import_and_run("validate", a))
 
@@ -83,6 +80,10 @@ def main(argv: list[str] | None = None) -> None:
     p_doctor = sub.add_parser("doctor", help="Validate and auto-fix common issues")
     p_doctor.set_defaults(func=lambda a: _import_and_run("doctor", a))
 
+    from tracker.models.schema import SCHEMA_CURRENT as _SCHEMA_CURRENT
+    p_migrate = sub.add_parser("migrate", help=f"Migrate to target schema (default: {_SCHEMA_CURRENT}); destructive for v1/v2->v3, append-only for v3->v4")
+    p_migrate.add_argument("--to", type=int, default=_SCHEMA_CURRENT, help=f"Target schema version (default: {_SCHEMA_CURRENT})")
+    p_migrate.add_argument("--dry-run", dest="dry_run", action="store_true", help="Print planned changes without writing")
     p_search = sub.add_parser("search", help="Full-text and field search")
     p_search.add_argument("query")
     p_search.add_argument("--type", dest="type_filter", default=None, choices=sorted(VALID_TYPES), help="Filter by entry type")
