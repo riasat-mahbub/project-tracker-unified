@@ -8,6 +8,11 @@ from tracker.models.idgen import generate_id
 
 
 def cmd_new(args) -> None:
+    import sys
+    print(
+        "WARNING: 'tracker new' is deprecated; use 'tracker create <type> <name>' instead",
+        file=sys.stderr,
+    )
     root = find_tracker_root()
     type_ = args.type
     name = args.name
@@ -72,6 +77,7 @@ def create_entry(tracker_dir: Path, type_: str, name: str,
         "RELATIONS": relations,
         "AFFECTS": None,
         "LINKS": None,
+        "VERIFIED_BY": kw.get("verified_by", None),
         "CREATED_BY": None,
         "UPDATED_BY": None,
         "CREATED_AT": now,

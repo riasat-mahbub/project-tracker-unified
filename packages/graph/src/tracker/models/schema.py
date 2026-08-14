@@ -62,11 +62,12 @@ FOLDER_TO_TYPES = {
     "epics": ("epic",),
     "docs": ("doc",),
 }
-
 REQUIRED_FIELDS = {"SCHEMA", "ID", "TYPE", "STATUS"}
+
 OPTIONAL_FIELDS = {
     "FORMAT", "PRIORITY", "SEVERITY", "EFFORT", "OWNER",
     "CONFIDENCE", "TAGS", "RELATIONS", "AFFECTS", "LINKS",
+    "VERIFIED_BY",
     "CREATED_BY", "UPDATED_BY", "CREATED_AT", "UPDATED_AT",
     "COMPUTED", "NAME", "SUMMARY",
 }
