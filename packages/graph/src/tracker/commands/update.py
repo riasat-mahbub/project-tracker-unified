@@ -1,5 +1,6 @@
 from tracker._utils import find_tracker_root
 from tracker.models.idgen import resolve_id_prefix
+from tracker.models.schema import TERMINAL_STATUSES_REQUIRING_NOTE
 from tracker.parsers.frontmatter import parse_entry
 from tracker.commands.new import create_entry
 
@@ -19,7 +20,7 @@ def cmd_update(args) -> None:
             continue
         if entry["metadata"].get("ID") == parent_id:
             parent_meta = entry["metadata"]
-            parent_name = parent_meta.get("NAME") or parent_meta.get("SUMMARY") or args.id
+            parent_name = entry["metadata"].get("NAME") or entry["metadata"].get("SUMMARY") or args.id
             break
 
     if parent_meta is None:
@@ -28,6 +29,14 @@ def cmd_update(args) -> None:
     type_ = parent_meta.get("TYPE", "bug")
     name = args.name or parent_name or args.id
     new_status = args.status or parent_meta.get("STATUS", "PROPOSED")
+
+    note = (args.note or "").strip()
+    if new_status in TERMINAL_STATUSES_REQUIRING_NOTE and not note:
+        raise SystemExit(
+            f"Cannot set status '{new_status}' without a note. "
+            f"Terminal transitions to WONTFIX, CANCELLED, or ABANDONED require --note to document the reason. "
+            f"Pass --note \"<reason>\" to continue."
+        )
 
     result = create_entry(
         root, type_, name,

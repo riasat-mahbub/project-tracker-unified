@@ -332,6 +332,42 @@
       "reverse": {},
       "affects": {}
     },
+    "ADR-01M013J6P92VC2NBZYZ1X99RM6": {
+      "name": "",
+      "type": "adr",
+      "status": "PROPOSED",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "ADR-01M013JR8HTSY30V7SR2MFYCQP": {
+      "name": "",
+      "type": "adr",
+      "status": "PROPOSED",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "ADR-01M013K8WZ8W53DR777KG9K71E": {
+      "name": "",
+      "type": "adr",
+      "status": "PROPOSED",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "ADR-01M013KWP3EMPJ88QPJ6XRDT9D": {
+      "name": "",
+      "type": "adr",
+      "status": "PROPOSED",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
     "FEAT-01KYN3VHWZYA9XK2MPV1S669C0": {
       "name": "",
       "type": "feature",
@@ -811,6 +847,10 @@
     "ADR-01KYN3X88J6KZATVVJEC3PKENB": [],
     "ADR-01KYN3X8ASVZ6XQ972WNYXM646": [],
     "ADR-01KYN3XQ9Z3W8R0GMSZDVB57XP": [],
+    "ADR-01M013J6P92VC2NBZYZ1X99RM6": [],
+    "ADR-01M013JR8HTSY30V7SR2MFYCQP": [],
+    "ADR-01M013K8WZ8W53DR777KG9K71E": [],
+    "ADR-01M013KWP3EMPJ88QPJ6XRDT9D": [],
     "FEAT-01KYN3VHWZYA9XK2MPV1S669C0": [],
     "FEAT-01KYN3VHX23Z18FKMZM7AM6F28": [],
     "FEAT-01KYN3VHX53SJFFVHQ1GGM6SM7": [],
