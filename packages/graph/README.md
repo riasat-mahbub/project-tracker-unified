@@ -52,25 +52,55 @@ tracker migrate
 
 ## Search
 
-`tracker search QUERY` runs a tantivy-backed full-text search across all
-entries. The query string supports tantivy's grammar:
+`tracker search QUERY_STRING` runs a tantivy-backed full-text search
+with a single unified grammar:
 
 ```bash
-tracker search auth                          # plain term
-tracker search +auth -legacy                 # boolean AND/NOT
-tracker search "race condition"              # phrase (exact adjacency)
-tracker search owner:alice auth              # field-scoped
-tracker search BUG-01J5Q                     # ID-prefix direct lookup
-tracker search --type bug --status DONE      # CLI filters (legacy)
-tracker search --limit 10 --sort date        # newest first
-tracker search --all schema                  # include superseded entries
-tracker search --format json schema          # NDJSON output
-tracker search --format ids schema           # one ID per line
+tracker search auth                                 # plain BM25 term
+tracker search '"race condition"' --phrase          # exact phrase
+tracker search '"schema.*"' --regex                 # regex on body tokens
+tracker search "authetication" --fuzzy --distance 2 # edit distance 2
+tracker search "auth OR oauth"                      # explicit OR
+tracker search "auth NOT legacy"                    # explicit NOT (negation)
+tracker search "BUG-01J5Q"                          # ID-prefix direct lookup
+
+# Inline filter tokens
+tracker search "auth type:bug"                      # single type filter
+tracker search "auth type:bug type:feature type_bool:or"  # OR'd filters
+tracker search "is:open"                            # semantic status bucket
+tracker search "owner:alice type:bug NOT status:done"      # combined
+
+# Output control
+tracker search "schema" --all --limit 10            # include superseded
+tracker search "schema" --format json               # NDJSON output
+tracker search "schema" --format ids                # one ID per line
+tracker search "schema" --sort date                 # newest first
 ```
 
-If tantivy isn't importable, `tracker search` falls back to the legacy BM25F
-scorer and prints a loud warning to stderr on every invocation. Fix by
-installing tantivy (or running `tracker init` to use the bundled wheel).
+Inline filters (11 categories): `type`, `status`, `owner`, `tag`,
+`fixes`, `part_of`, `depends_on`, `blocks`, `related`, `verified_by`,
+`is`. Use `is:open|closed|active` for semantic status buckets.
+`type:VALUE` and `status:VALUE` are validated against the schema's
+enum. Boolean dispatchers `type_bool:and|or` etc. override the
+default per-category join.
+
+Unknown filter names emit a loud error with a "did you mean X?"
+suggestion: `tracker search "tagg:auth"` ->
+`error: 'tagg' is not a recognized filter; did you mean tag:auth?`.
+
+## Similar
+
+`tracker similar FILE` finds entries similar to a seed via tantivy's
+MLT (more-like-this). FILE may be an entry ID prefix
+(`BUG-01KYN3VHW7AYR626TSHQ98793V`) or a relative path
+(`bugs/BUG-001-foo.md`).
+
+```bash
+tracker similar BUG-01M01DFJ8AGRVH3DE2NM1TY5KZ --limit 5
+tracker similar bugs/BUG-001-foo.md --format ids
+```
+
+
 ## OpenCode integration
 `tracker init` deploys `.opencode/plugins/project-tracker.js` — an OpenCode plugin
 that auto-loads every session:

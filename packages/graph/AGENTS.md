@@ -66,39 +66,51 @@ src/tracker/
 
 ## Search syntax
 
-`tracker search QUERY` uses tantivy. Query grammar (free text after the
-command) supports:
+`tracker search QUERY_STRING` uses tantivy. The query string is one
+unified grammar (single positional arg, parsed via shlex):
 
-- Boolean: `+auth -legacy` (must/must-not), `(a OR b) AND c`
-- Phrase: `"race condition"` (exact adjacency)
-- Field scoping: `owner:alice`, `tags:auth`, `status:done`, `type:bug`
-- ID-prefix lookup: a single token matching `^[A-Z]{2,5}-\w*[0-9]\w*$`
-  bypasses full-text search and resolves directly.
+```text
+TERM | "PHRASE" | field:value | field_bool:and|or |
+  -field:value | is:open|closed|active | OR | NOT | AND
+```
 
-CLI flags:
+Implicit AND. ``OR`` and ``NOT`` are uppercase keywords (mixed case
+is treated as free text). Lucene-style precedence: AND binds tighter
+than OR. No parens, no nesting.
 
-- `--type bug` — filter by TYPE
-- `--status DONE` — filter by STATUS
-- `--fixes ID`, `--part-of ID`, `--depends-on ID`, `--blocks ID`, `--related ID`,
-  `--verified-by NAME` — relation filters (DEPRECATED; prefer `+field:value`
-  in the query string for new code)
-- `--all` — include superseded entries (default: chain heads only)
-- `--limit N` — cap results (default 25)
-- `--format {table,json,ids}` — output format
-- `--sort {relevance,date}` — date = newest UPDATED_AT first
+Inline filter tokens (11 categories): ``type``, ``status``, ``owner``,
+``tag``, ``fixes``, ``part_of``, ``depends_on``, ``blocks``,
+``related``, ``verified_by``, ``is``. ``type`` and ``status`` are
+validated against the schema enum. Unknown field names emit a loud
+error with a "did you mean X?" suggestion.
 
-Mutating commands (`create`, `update`, `close`, `reopen`, `migrate`) set
-`.tantivy/.dirty` after write. `tracker search` checks the marker:
+Multi-value filters are OR'd by default; use ``field_bool:and`` to
+force AND. Example:
+``type:bug type:feature type_bool:or`` matches bugs OR features.
 
-- < 500 entries AND tantivy available AND no `TRACKER_SKIP_AUTO_REBUILD`:
-  inline auto-rebuild, no warning
-- >= 500 entries OR tantivy unavailable OR `TRACKER_SKIP_AUTO_REBUILD=1`:
-  loud warning, no rebuild
+Flags:
 
-If tantivy isn't importable, every search prints a loud warning to stderr
-directing the user to `tracker init` (which installs the bundled wheel on
-Alpine/musllinux). Search still works (BM25F fallback) but lacks tantivy
-features.
+- ``--mode {plain,phrase,regex,fuzzy}`` — query mode (default: plain)
+- ``--distance N`` — edit distance for ``--mode fuzzy`` (default: 1)
+- ``--all`` — include superseded entries (default: chain heads only)
+- ``--limit N`` — cap results (default: 25)
+- ``--format {table,json,ids}`` — output format
+- ``--sort {relevance,date}`` — date = newest UPDATED_AT first
+
+Deprecated CLI flags (``--type``, ``--status``, ``--fixes``,
+``--part-of``, ``--depends-on``, ``--blocks``, ``--related``,
+``--verified-by``) have been REMOVED. Use the inline equivalents:
+``type:bug``, ``status:done``, ``fixes:ID``, etc.
+
+ID-prefix lookup: a single token matching ``^[A-Z]{2,5}-\w*[0-9]\w*$``
+bypasses full-text search and resolves directly via
+``resolve_id_prefix``.
+
+## Similar
+
+`tracker similar FILE` finds entries similar to a seed via tantivy's
+MLT. FILE may be an ID prefix or a relative filename. Output format
+matches `tracker search` (``--format {table,json,ids}``).
 
 ## Bundled wheels
 
