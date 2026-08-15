@@ -376,6 +376,61 @@ class TantivySearcher:
 
         return results[:limit]
 
+    def search_with_query(
+        self, query: tantivy.Query, *, chain_heads_only: bool = False,
+        limit: int = 25, sort: str = "relevance",
+    ) -> list[dict[str, Any]]:
+        """Run a pre-built ``tantivy.Query`` against the open index.
+
+        Used by ``query_parser`` callers (``cmd_search`` and
+        ``cmd_similar``) that build a programmatic query from a
+        ``ParsedSearch``. Returns the same result-dict shape as
+        :meth:`search`.
+        """
+        index = self._ensure_index()
+        searcher = index.searcher()
+        raw_hits = searcher.search(query, self.SEARCH_LIMIT)
+
+        results: list[dict[str, Any]] = []
+        addrs: list[tuple[Any, Any]] = []
+        for score, addr in raw_hits.hits:
+            doc = searcher.doc(addr)
+            entry_id = doc["id"][0] if doc["id"] else ""
+            results.append({
+                "id": entry_id,
+                "type": (doc["type"][0] if doc["type"] else "").upper(),
+                "status": (doc["status"][0] if doc["status"] else "").upper(),
+                "name": doc["title"][0] if doc["title"] else "",
+                "path": "",
+                "score": round(float(score), 4),
+                "snippet": "",
+                "updated_at": doc["updated_at"][0] if doc["updated_at"] else 0,
+                "created_at": doc["created_at"][0] if doc["created_at"] else 0,
+            })
+            addrs.append((score, addr))
+
+        # Snippet generation
+        try:
+            sg = tantivy.SnippetGenerator.create(searcher, query, index.schema, "body")
+            for (score, addr), r in zip(addrs, results):
+                doc = searcher.doc(addr)
+                snippet = sg.snippet_from_doc(doc)
+                r["snippet"] = snippet.to_html()[:160] if snippet else ""
+        except Exception:
+            for r in results:
+                r["snippet"] = ""
+
+        if sort == "date":
+            results.sort(
+                key=lambda r: (r.get("updated_at") or 0, r.get("created_at") or 0),
+                reverse=True,
+            )
+
+        if chain_heads_only:
+            results = self._filter_chain_heads(results)
+
+        return results[:limit]
+
 
 def make_searcher(tracker_dir: Path) -> BM25FSearcher | TantivySearcher:
     """Return the best searcher available for this Python environment."""
