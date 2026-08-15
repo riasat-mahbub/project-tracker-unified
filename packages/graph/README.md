@@ -9,15 +9,25 @@ can walk the project structure without parsing every file.
 ## Quickstart
 
 ```bash
-pip install pyyaml
+# Use a venv — bundled wheel install refuses to mutate system Python.
+python -m venv .venv
+source .venv/bin/activate
 
-# From the repo root (editable install):
-pip install -e .
+pip install project-tracker-graph
 
-# Or without installing:
-python -m tracker init
+# Scaffold a tracker/ in the current project (also deploys OpenCode plugin)
+tracker init
 ```
 
+### Alpine / musllinux
+
+Pre-built wheels are bundled in `src/tracker/_bundled/tantivy-wheels/` for
+cp310–cp314 on `linux_x86_64` (musl libc). If `pip install project-tracker-graph`
+can't fetch a tantivy wheel for your platform (e.g. fresh Alpine container),
+`tracker init` will install the bundled wheel automatically. No Rust toolchain
+required.
+
+If the bundled install can't find a wheel for your Python version or platform,
 ## Usage
 
 ```bash
@@ -39,8 +49,29 @@ tracker validate
 
 # Migrate legacy entries (epic->feature, doc->task; relations part_of)
 tracker migrate
-## OpenCode integration
 
+## Search
+
+`tracker search QUERY` runs a tantivy-backed full-text search across all
+entries. The query string supports tantivy's grammar:
+
+```bash
+tracker search auth                          # plain term
+tracker search +auth -legacy                 # boolean AND/NOT
+tracker search "race condition"              # phrase (exact adjacency)
+tracker search owner:alice auth              # field-scoped
+tracker search BUG-01J5Q                     # ID-prefix direct lookup
+tracker search --type bug --status DONE      # CLI filters (legacy)
+tracker search --limit 10 --sort date        # newest first
+tracker search --all schema                  # include superseded entries
+tracker search --format json schema          # NDJSON output
+tracker search --format ids schema           # one ID per line
+```
+
+If tantivy isn't importable, `tracker search` falls back to the legacy BM25F
+scorer and prints a loud warning to stderr on every invocation. Fix by
+installing tantivy (or running `tracker init` to use the bundled wheel).
+## OpenCode integration
 `tracker init` deploys `.opencode/plugins/project-tracker.js` — an OpenCode plugin
 that auto-loads every session:
 

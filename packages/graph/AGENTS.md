@@ -62,5 +62,50 @@ src/tracker/
 
 - Current SCHEMA is **4**; compatible reads for 1, 2, 3, 4
 - IDs are ULID-based, non-sequential: `<PREFIX>-<26-char-ULID>` (e.g. `BUG-01KYN3VHW7AYR626TSHQ98793V`)
-- Prefixes: BUG (bug), FEAT (feature), ADR (adr), TASK (task)
 - Field constants and validation rules live in `tracker/models/schema.py`
+
+## Search syntax
+
+`tracker search QUERY` uses tantivy. Query grammar (free text after the
+command) supports:
+
+- Boolean: `+auth -legacy` (must/must-not), `(a OR b) AND c`
+- Phrase: `"race condition"` (exact adjacency)
+- Field scoping: `owner:alice`, `tag:auth`, `status:done`, `type:bug`
+- ID-prefix lookup: a single token matching `^[A-Z]{2,5}-\w*[0-9]\w*$`
+  bypasses full-text search and resolves directly.
+
+CLI flags:
+
+- `--type bug` — filter by TYPE
+- `--status DONE` — filter by STATUS
+- `--fixes ID`, `--part-of ID`, `--depends-on ID`, `--blocks ID`, `--related ID`,
+  `--verified-by NAME` — relation filters (DEPRECATED; prefer `+field:value`
+  in the query string for new code)
+- `--all` — include superseded entries (default: chain heads only)
+- `--limit N` — cap results (default 25)
+- `--format {table,json,ids}` — output format
+- `--sort {relevance,date}` — date = newest UPDATED_AT first
+
+Mutating commands (`create`, `update`, `close`, `reopen`, `migrate`) set
+`.tantivy/.dirty` after write. `tracker search` checks the marker:
+
+- < 500 entries AND tantivy available AND no `TRACKER_SKIP_AUTO_REBUILD`:
+  inline auto-rebuild, no warning
+- >= 500 entries OR tantivy unavailable OR `TRACKER_SKIP_AUTO_REBUILD=1`:
+  loud warning, no rebuild
+
+If tantivy isn't importable, every search prints a loud warning to stderr
+directing the user to `tracker init` (which installs the bundled wheel on
+Alpine/musllinux). Search still works (BM25F fallback) but lacks tantivy
+features.
+
+## Bundled wheels
+
+`src/tracker/_bundled/tantivy-wheels/` ships musllinux wheels for cp310-cp314
+(linux_x86_64, PEP 600). The bundled installer (`tracker.services.tantivy_installer`)
+is triggered only by `tracker init` and refuses to touch system Python — venvs only.
+Install lock has a 5-minute age timeout to prevent deadlock from crashed installs.
+
+Version pinning: `pyproject.toml` pins `tantivy>=0.26,<0.27`; the bundled
+MANIFEST.json must satisfy the same range (CI verifies).
