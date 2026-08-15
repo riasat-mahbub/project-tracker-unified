@@ -16,6 +16,10 @@ def cmd_migrate(args, tracker_dir: Path | None = None) -> None:
     migrator = TrackerMigrator(root, dry_run=dry_run)
     report = migrator.run(target=target)
 
+    if not dry_run:
+        from tracker.services.index_builder import mark_dirty
+        mark_dirty(root)
+
     if dry_run:
         print(f"[DRY-RUN] Tracker migrate to schema {target}")
     else:

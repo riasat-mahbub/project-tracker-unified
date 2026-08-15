@@ -28,4 +28,6 @@ def cmd_reopen(args) -> None:
         severity=parent_meta.get("SEVERITY"),
         effort=parent_meta.get("EFFORT"),
     )
+    from tracker.services.index_builder import mark_dirty
+    mark_dirty(root)
     print(f"Reopened: {parent_id} -> {result['id']}")

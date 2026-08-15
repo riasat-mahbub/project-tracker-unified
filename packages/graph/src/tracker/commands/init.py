@@ -39,11 +39,11 @@ def cmd_init(args) -> None:
 
     _install_git_hooks(root)
     _install_opencode_plugin(root)
-
     from tracker.commands.rebuild import cmd_rebuild
     cmd_rebuild(args)
+    from tracker.services.tantivy_installer import ensure_tantivy
+    ensure_tantivy(verbose=True)
     print(f"Initialized SCHEMA {SCHEMA_CURRENT} tracker at {root}/")
-
 
 def _install_git_hooks(tracker_dir: Path) -> None:
     repo_root = tracker_dir.parent

@@ -1,4 +1,4 @@
-"""Tantivy-specific searcher tests (Phase 2)."""
+"""Tantivy-specific searcher tests (Phase 2 + Phase 3 dirty integration)."""
 from __future__ import annotations
 
 import json
@@ -53,7 +53,7 @@ def _args(query: str = "auth", **overrides) -> object:
         "type_filter": None,
         "status_filter": None,
         "verified_by": None,
-        "all": False,
+        "all_flag": False,
         "limit": 25,
         "format": "table",
         "sort": "relevance",
@@ -238,3 +238,86 @@ def test_cmd_search_ids_format(tmp_path: Path, monkeypatch, capsys) -> None:
     cmd_search(_args(query="ids", format="ids"))
     captured = capsys.readouterr()
     assert "BUG-IDSONLY" in captured.out
+
+
+def test_dirty_marker_triggers_inline_rebuild_small_tracker(tmp_path: Path, monkeypatch, capsys) -> None:
+    """Tracker < 500 entries: search rebuilds inline, no stale warning."""
+    td = _indexed_tracker(tmp_path)
+    _add_entry(td, "BUG-A", "bug", "auth")
+    from tracker.services.index_builder import is_dirty, mark_dirty
+    mark_dirty(td)
+    assert is_dirty(td)
+    monkeypatch.setattr("tracker.commands.search.find_tracker_root", lambda: td)
+    cmd_search(_args(query="auth"))
+    captured = capsys.readouterr()
+    assert "index may be stale" not in captured.err
+    assert not is_dirty(td)
+
+
+def test_dirty_marker_triggers_warning_large_tracker(tmp_path: Path, monkeypatch, capsys) -> None:
+    """Tracker >= 500 entries: search prints loud warning, no inline rebuild."""
+    td = _mk_tracker(tmp_path)
+    _add_entry(td, "BUG-A", "bug", "auth")
+    rebuild(td)
+    from tracker.services.index_builder import mark_dirty
+    mark_dirty(td)
+    # Bypass the real count by mocking.
+    monkeypatch.setattr("tracker.services.index_builder.entry_count", lambda p: 600)
+    monkeypatch.setattr("tracker.commands.search.find_tracker_root", lambda: td)
+    cmd_search(_args(query="auth"))
+    captured = capsys.readouterr()
+    assert "index stale" in captured.err
+
+
+def test_skip_auto_rebuild_env_var_small_tracker(tmp_path: Path, monkeypatch, capsys) -> None:
+    """TRACKER_SKIP_AUTO_REBUILD=1 prevents inline rebuild and warns."""
+    td = _mk_tracker(tmp_path)
+    _add_entry(td, "BUG-A", "bug", "auth")
+    rebuild(td)
+    from tracker.services.index_builder import mark_dirty
+    mark_dirty(td)
+    monkeypatch.setenv("TRACKER_SKIP_AUTO_REBUILD", "1")
+    monkeypatch.setattr("tracker.commands.search.find_tracker_root", lambda: td)
+    cmd_search(_args(query="auth"))
+    captured = capsys.readouterr()
+    assert "TRACKER_SKIP_AUTO_REBUILD" in captured.err
+
+
+def test_create_command_marks_dirty(tmp_path: Path, monkeypatch) -> None:
+    """`tracker create` calls mark_dirty after successful write."""
+    td = _mk_tracker(tmp_path)
+    rebuild(td)
+    from tracker.services.index_builder import clear_dirty, is_dirty
+    clear_dirty(td)
+    monkeypatch.setattr("tracker._utils.find_tracker_root", lambda: td)
+    from tracker.commands.create import cmd_create
+    args = type("A", (), {
+        "type": "bug", "name": "phase3 dirty test",
+        "summary": "x", "status": "PROPOSED",
+        "tags": [], "priority": None, "severity": None, "effort": None,
+        "owner": None, "description": "desc",
+    })()
+    cmd_create(args)
+    assert is_dirty(td)
+
+
+def test_init_calls_ensure_tantivy(tmp_path: Path, monkeypatch) -> None:
+    """`tracker init` calls ensure_tantivy after rebuilding."""
+    called = {"count": 0}
+
+    def fake_ensure(verbose: bool = True) -> bool:
+        called["count"] += 1
+        return True
+
+    monkeypatch.setattr(
+        "tracker.services.tantivy_installer.ensure_tantivy", fake_ensure
+    )
+    monkeypatch.setattr("tracker.commands.rebuild.cmd_rebuild", lambda a: None)
+
+    target = tmp_path / "tracker"
+    target.mkdir()
+    args = type("A", (), {"path": str(target), "tracker_dir": None})()
+
+    from tracker.commands.init import cmd_init
+    cmd_init(args)
+    assert called["count"] == 1

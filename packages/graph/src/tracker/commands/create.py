@@ -20,4 +20,6 @@ def cmd_create(args) -> None:
         )
     except ValueError as e:
         raise SystemExit(str(e))
+    from tracker.services.index_builder import mark_dirty
+    mark_dirty(root)
     print(f"Created {entry['path']}")

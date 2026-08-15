@@ -184,4 +184,6 @@ def cmd_update(args) -> None:
         tags=args.tags,
         verified_by=actor,
     )
+    from tracker.services.index_builder import mark_dirty
+    mark_dirty(root)
     print(f"Updated: {parent_id} -> {result['id']}")

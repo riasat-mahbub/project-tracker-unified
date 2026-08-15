@@ -1,3 +1,4 @@
+import os
 import sys
 
 from tracker._utils import find_tracker_root
@@ -23,13 +24,48 @@ def cmd_search(args) -> None:
     if isinstance(searcher, BM25FSearcher):
         print(_FALLBACK_WARNING, file=sys.stderr)
 
+    # Stale-index handling: rebuild inline for small trackers when tantivy is
+    # the active engine. Large trackers get a loud warning.
+    from tracker.services.index_builder import (
+        ENTRY_COUNT_AUTO_REBUILD_THRESHOLD,
+        clear_dirty,
+        entry_count,
+        is_dirty,
+        rebuild as rebuild_index,
+    )
+    if is_dirty(root):
+        n = entry_count(root)
+        skip_env = os.environ.get("TRACKER_SKIP_AUTO_REBUILD")
+        if isinstance(searcher, BM25FSearcher):
+            print(
+                f"warning: index may be stale ({n} entries); "
+                f"run `tracker rebuild` to refresh (BM25F fallback in use; tantivy unavailable)",
+                file=sys.stderr,
+            )
+        elif n < ENTRY_COUNT_AUTO_REBUILD_THRESHOLD:
+            if skip_env:
+                print(
+                    f"warning: index stale ({n} entries); TRACKER_SKIP_AUTO_REBUILD=1 set, "
+                    f"skipping inline rebuild — results may not reflect recent writes",
+                    file=sys.stderr,
+                )
+            else:
+                rebuild_index(root)
+                clear_dirty(root)
+        else:
+            print(
+                f"warning: index stale ({n} entries; >= {ENTRY_COUNT_AUTO_REBUILD_THRESHOLD}); "
+                f"inline rebuild disabled — run `tracker rebuild` to refresh",
+                file=sys.stderr,
+            )
+
     results = searcher.search(
         args.query,
         type_filter=getattr(args, "type_filter", None),
         status_filter=getattr(args, "status_filter", None),
         relation_filters=relation_filters or None,
         verified_by_filter=getattr(args, "verified_by", None),
-        chain_heads_only=not getattr(args, "all", False),
+        chain_heads_only=not getattr(args, "all_flag", False),
         limit=getattr(args, "limit", 25),
         sort=getattr(args, "sort", "relevance"),
     )

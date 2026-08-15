@@ -1,8 +1,11 @@
-"""Tests for the bundled tantivy wheel install (Phase 1)."""
+"""Tests for the bundled tantivy wheel installer (Phase 3)."""
 from __future__ import annotations
 
 import json
+import os
 import re
+import threading
+import time
 import tomllib
 from pathlib import Path
 
@@ -58,3 +61,104 @@ def test_pyproject_includes_package_data_for_bundled_wheels() -> None:
     assert any("_bundled/tantivy-wheels/" in entry for entry in package_data), (
         f"bundled wheels not declared in package-data: {package_data}"
     )
+
+
+def test_find_bundled_wheel_matches_python_version() -> None:
+    """find_bundled_wheel returns the wheel for the current Python minor."""
+    from tracker.services import tantivy_installer
+    wheel = tantivy_installer.find_bundled_wheel()
+    if wheel is None:
+        pytest.skip("no bundled wheels available on this platform/python")
+    tag = tantivy_installer._python_tag()
+    assert f"-{tag}-" in wheel.name, f"wheel {wheel.name} does not match python tag {tag}"
+
+
+def test_find_bundled_wheel_returns_none_for_unavailable_python(monkeypatch) -> None:
+    """find_bundled_wheel returns None when sys.version_info is mocked high."""
+    from tracker.services import tantivy_installer
+
+    class FakeVersion:
+        major = 3
+        minor = 99
+
+    monkeypatch.setattr(tantivy_installer.sys, "version_info", FakeVersion)
+    assert tantivy_installer.find_bundled_wheel() is None
+
+
+def test_ensure_tantivy_idempotent_when_importable() -> None:
+    """ensure_tantivy returns True immediately when tantivy is importable."""
+    from tracker.services.tantivy_installer import ensure_tantivy
+    assert ensure_tantivy(verbose=False) is True
+
+
+def test_is_venv_recognizes_venv_state(monkeypatch) -> None:
+    """_is_venv returns True when prefixes differ, False when they match."""
+    from tracker.services import tantivy_installer
+
+    base, prefix = tantivy_installer.sys.base_prefix, tantivy_installer.sys.prefix
+    try:
+        monkeypatch.setattr(tantivy_installer.sys, "prefix", "/custom/venv")
+        monkeypatch.setattr(tantivy_installer.sys, "base_prefix", "/usr")
+        assert tantivy_installer._is_venv() is True
+
+        monkeypatch.setattr(tantivy_installer.sys, "prefix", tantivy_installer.sys.base_prefix)
+        assert tantivy_installer._is_venv() is False
+    finally:
+        monkeypatch.setattr(tantivy_installer.sys, "prefix", prefix)
+        monkeypatch.setattr(tantivy_installer.sys, "base_prefix", base)
+
+
+def test_install_lock_age_timeout_takes_over_stale_lock(monkeypatch, tmp_path: Path) -> None:
+    """acquire_install_lock takes over a stale lock (> LOCK_TIMEOUT_SECONDS old)."""
+    from tracker.services import tantivy_installer
+
+    bundled = tmp_path / "bundled"
+    bundled.mkdir()
+    monkeypatch.setattr(tantivy_installer, "BUNDLED_DIR", bundled)
+    monkeypatch.setattr(tantivy_installer, "LOCK_FILE", bundled / ".install.lock")
+    monkeypatch.setattr(tantivy_installer, "LOCK_TIMEOUT_SECONDS", 5)
+
+    lock = bundled / ".install.lock"
+    lock.touch()
+    old_time = time.time() - 1000
+    os.utime(lock, (old_time, old_time))
+
+    with tantivy_installer.acquire_install_lock():
+        assert lock.exists()
+    assert not lock.exists()
+
+
+def test_install_lock_blocks_concurrent_acquire(monkeypatch, tmp_path: Path) -> None:
+    """acquire_install_lock serializes concurrent installers."""
+    from tracker.services import tantivy_installer
+
+    bundled = tmp_path / "bundled"
+    bundled.mkdir()
+    monkeypatch.setattr(tantivy_installer, "BUNDLED_DIR", bundled)
+    monkeypatch.setattr(tantivy_installer, "LOCK_FILE", bundled / ".install.lock")
+    monkeypatch.setattr(tantivy_installer, "LOCK_POLL_INTERVAL", 0.05)
+    monkeypatch.setattr(tantivy_installer, "LOCK_TIMEOUT_SECONDS", 30)
+
+    results: list[str] = []
+
+    def worker(name: str, hold: float) -> None:
+        with tantivy_installer.acquire_install_lock():
+            results.append(f"{name}-enter")
+            time.sleep(hold)
+            results.append(f"{name}-exit")
+
+    t1 = threading.Thread(target=worker, args=("A", 0.3))
+    t1.start()
+    t2 = threading.Thread(target=worker, args=("B", 0.05))
+    time.sleep(0.1)
+    t2.start()
+    t1.join()
+    t2.join()
+    assert results.index("A-enter") < results.index("B-enter")
+    assert results.index("B-enter") > results.index("A-exit")
+
+
+def test_read_manifest_version() -> None:
+    """read_manifest_version returns the bundled tantivy version."""
+    from tracker.services.tantivy_installer import read_manifest_version
+    assert read_manifest_version() == "0.26.0"

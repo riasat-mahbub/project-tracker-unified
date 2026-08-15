@@ -28,4 +28,6 @@ def cmd_close(args) -> None:
         severity=parent_meta.get("SEVERITY"),
         effort=parent_meta.get("EFFORT"),
     )
+    from tracker.services.index_builder import mark_dirty
+    mark_dirty(root)
     print(f"Closed: {parent_id} -> {result['id']}")
