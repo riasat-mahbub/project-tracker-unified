@@ -1,9 +1,13 @@
 [project]
 name = "project-tracker-graph"
-version = "3.0.0"
+version = "3.1.0"
 description = "File-based project knowledge graph for coding agents"
 requires-python = ">=3.10"
-dependencies = ["pyyaml", "python-ulid"]
+dependencies = [
+    "pyyaml",
+    "python-ulid",
+    "tantivy>=0.26,<0.27",
+]
 
 [project.optional-dependencies]
 dev = ["pytest"]
@@ -13,6 +17,13 @@ tracker = "tracker.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+tracker = [
+    "_bundled/tantivy-wheels/*.whl",
+    "_bundled/tantivy-wheels/MANIFEST.json",
+    "_bundled/tantivy-wheels/LICENSE",
+]
 
 [build-system]
 requires = ["setuptools"]
