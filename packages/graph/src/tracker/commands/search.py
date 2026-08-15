@@ -159,19 +159,22 @@ def cmd_search(args) -> None:
         results = results[:getattr(args, "limit", 25)]
         _format_results(results, getattr(args, "format", "table"))
         return
-    mode = getattr(args, "mode", "plain")
-
-    # Programmatic tantivy query
-    if mode == "plain":
-        query = build_tantivy_query(parsed, searcher._ensure_index().schema)
-    elif mode == "phrase":
-        query = _build_phrase_query(parsed, searcher._ensure_index().schema)
-    elif mode == "regex":
-        query = _build_regex_query(parsed, searcher._ensure_index().schema)
-    elif mode == "fuzzy":
-        query = _build_fuzzy_query(parsed, searcher._ensure_index().schema)
-    else:
-        query = build_tantivy_query(parsed, searcher._ensure_index().schema)
+    # Programmatic tantivy query (catch QueryParseError from any builder)
+    try:
+        mode = getattr(args, "mode", "plain")
+        if mode == "plain":
+            query = build_tantivy_query(parsed, searcher._ensure_index().schema)
+        elif mode == "phrase":
+            query = _build_phrase_query(parsed, searcher._ensure_index().schema)
+        elif mode == "regex":
+            query = _build_regex_query(parsed, searcher._ensure_index().schema)
+        elif mode == "fuzzy":
+            query = _build_fuzzy_query(parsed, searcher._ensure_index().schema)
+        else:
+            query = build_tantivy_query(parsed, searcher._ensure_index().schema)
+    except QueryParseError as exc:
+        print(f"error: {exc.format()}", file=sys.stderr)
+        raise SystemExit(2)
 
     results = searcher.search_with_query(
         query,
