@@ -96,6 +96,12 @@ def main(argv: list[str] | None = None) -> None:
     p_affects.add_argument("path", help="File path to look up (exact match)")
     p_affects.set_defaults(func=lambda a: _import_and_run("affects", a))
 
+    p_similar = sub.add_parser("similar", help="Find entries similar to FILE")
+    p_similar.add_argument("file", help="Entry ID prefix or filename")
+    p_similar.add_argument("--limit", type=int, default=5)
+    p_similar.add_argument("--format", choices=["table", "json", "ids"], default="table")
+    p_similar.set_defaults(func=lambda a: _import_and_run("similar", a))
+
     p_stats = sub.add_parser("stats", help="Aggregated entry counts (chain heads only)")
     p_stats.set_defaults(func=lambda a: _import_and_run("stats", a))
 
