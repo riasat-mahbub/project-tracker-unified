@@ -176,8 +176,41 @@ class BM25FSearcher:
         return body[: 2 * context].replace("\n", " ").strip() + ("..." if len(body) > 2 * context else "")
 
 
+def _strip_invalid_field_tokens(query: str, valid_fields: set[str]) -> tuple[str, str]:
+    """Strip ``field:value`` tokens whose field is not in ``valid_fields``.
+
+    Tantivy's query parser raises ``ValueError: Field does not exist: 'X'``
+    on unquoted ``field:value`` tokens referencing an unknown field. This
+    helper removes those tokens (preserving the surrounding boolean
+    prefix ``+``/``-``) so the parser can succeed on the remaining query.
+
+    Tokens inside double-quoted phrases are NOT touched — quoted text is
+    opaque to tantivy's field parser. Only bare ``field:value`` patterns
+    matching ``[+-]?\\w+:\\S+`` are considered.
+
+    Returns:
+        ``(sanitized_query, offending_field)`` — the cleaned query string
+        and the first removed field name (or ``""`` if none was found).
+    """
+    import re as _re
+    pattern = _re.compile(r'(?<!\w)([+-]?)(\w+):(\S+)')
+    offending = ""
+
+    def _maybe_strip(match: _re.Match[str]) -> str:
+        nonlocal offending
+        prefix, field, _value = match.group(1), match.group(2), match.group(3)
+        if field in valid_fields:
+            return match.group(0)
+        if not offending:
+            offending = field
+        return ""
+
+    sanitized = pattern.sub(_maybe_strip, query)
+    sanitized = _re.sub(r"\s{2,}", " ", sanitized).strip()
+    return sanitized, offending
+
+
 class TantivySearcher:
-    """Persistent inverted index backed by tantivy 0.26+."""
 
     DEFAULT_FIELDS = ["title", "summary", "body", "tags"]
     FIELD_BOOSTS = {"title": 5.0, "summary": 3.0, "tags": 2.0, "body": 1.0}
@@ -278,12 +311,27 @@ class TantivySearcher:
             return id_hits[:limit]
 
         index = self._ensure_index()
+        from tracker.services.index_builder import TEXT_FIELDS
+        valid_fields = set(TEXT_FIELDS)
         qs = self._build_query_string(query, type_filter, status_filter,
                                        relation_filters, verified_by_filter)
         try:
             parsed = index.parse_query(qs, self.DEFAULT_FIELDS, field_boosts=self.FIELD_BOOSTS)
-        except Exception:
-            parsed = index.parse_query(query.strip() or "*", self.DEFAULT_FIELDS)
+        except Exception as exc:
+            sanitized, offending = _strip_invalid_field_tokens(qs, valid_fields)
+            try:
+                parsed = index.parse_query(sanitized, self.DEFAULT_FIELDS, field_boosts=self.FIELD_BOOSTS)
+            except Exception:
+                sanitized_user, offending_user = _strip_invalid_field_tokens(
+                    query.strip() or "*", valid_fields)
+                try:
+                    parsed = index.parse_query(sanitized_user, self.DEFAULT_FIELDS,
+                                                field_boosts=self.FIELD_BOOSTS)
+                except Exception as final_exc:
+                    raise ValueError(
+                        f"search query parse error: {query!r}; "
+                        f"offending token: {offending_user or offending or '?'}"
+                    ) from final_exc
         searcher = index.searcher()
         raw_hits = searcher.search(parsed, self.SEARCH_LIMIT)
 

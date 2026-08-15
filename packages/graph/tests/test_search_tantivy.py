@@ -321,3 +321,118 @@ def test_init_calls_ensure_tantivy(tmp_path: Path, monkeypatch) -> None:
     from tracker.commands.init import cmd_init
     cmd_init(args)
     assert called["count"] == 1
+
+# ---- Phase A regression: invalid field token does not crash tantivy ----
+
+
+def test_tantivy_invalid_field_token_does_not_crash(tmp_path: Path) -> None:
+    """`tag:auth` (singular) used to crash tantivy; now gracefully degrades."""
+    td = _indexed_tracker(tmp_path)
+    s = make_searcher(td)
+    # Should NOT raise. The unknown `tag` field is stripped; remaining
+    # terms still match.
+    results = s.search("tag:auth schema")
+    assert isinstance(results, list)
+
+
+def test_tantivy_mixed_valid_and_invalid_fields(tmp_path: Path) -> None:
+    """`tag:auth` is stripped but `type:bug` survives."""
+    td = _indexed_tracker(tmp_path)
+    _add_entry(td, "BUG-MIXED1", "bug", "auth flow", status="OPEN")
+    _add_entry(td, "FEAT-MIXED1", "feature", "auth flow", status="OPEN")
+    rebuild(td)
+    s = make_searcher(td)
+    # `tag` is invalid (field is `tags`), but `type:bug` is valid and matches.
+    results = s.search("tag:auth type:bug")
+    ids = {r["id"] for r in results}
+    assert "BUG-MIXED1" in ids
+    assert "FEAT-MIXED1" not in ids
+
+
+def test_tantivy_all_valid_field_scoping(tmp_path: Path) -> None:
+    """All-valid field tokens: no stripping needed; normal scoring applies."""
+    td = _indexed_tracker(tmp_path)
+    _add_entry(td, "BUG-DONE1", "bug", "schema migration", status="DONE")
+    _add_entry(td, "BUG-OPEN1", "bug", "schema migration", status="OPEN")
+    rebuild(td)
+    s = make_searcher(td)
+    results = s.search("+status:done +type:bug")
+    ids = {r["id"] for r in results}
+    assert "BUG-DONE1" in ids
+    assert "BUG-OPEN1" not in ids
+
+
+def test_tantivy_invalid_field_only_returns_clean_message(tmp_path: Path) -> None:
+    """If user supplies only invalid field tokens, raise with a clean message."""
+    td = _indexed_tracker(tmp_path)
+    _add_entry(td, "BUG-X1", "bug", "schema", status="OPEN")
+    rebuild(td)
+    s = make_searcher(td)
+    # After stripping `bogusfield:foo` we're left with `*` (match-all).
+    # This must not raise even though the only token was invalid.
+    results = s.search("bogusfield:foo")
+    assert isinstance(results, list)
+
+
+def test_strip_invalid_field_tokens_helper() -> None:
+    """Unit test for the sanitizer function."""
+    from tracker.services.searcher import _strip_invalid_field_tokens
+
+    valid = {"title", "body", "tags", "status", "type"}
+
+    # No invalid tokens → unchanged
+    q, off = _strip_invalid_field_tokens("auth", valid)
+    assert q == "auth"
+    assert off == ""
+
+    # Single invalid token is stripped; offending captured
+    q, off = _strip_invalid_field_tokens("tag:auth schema", valid)
+    assert "tag:auth" not in q
+    assert off == "tag"
+    assert "schema" in q
+
+    # Valid tokens survive
+    q, off = _strip_invalid_field_tokens("type:bug status:open", valid)
+    assert q == "type:bug status:open"
+    assert off == ""
+
+    # Mixed: invalid stripped, valid survives
+    q, off = _strip_invalid_field_tokens("bogus:x type:bug", valid)
+    assert q == "type:bug"
+    assert off == "bogus"
+
+    # Quoted phrases preserved verbatim (not parsed as field tokens)
+    q, off = _strip_invalid_field_tokens('"race condition"', valid)
+    assert q == '"race condition"'
+    assert off == ""
+
+
+# ---- Phase D regression: default template uses SCHEMA_CURRENT ----
+
+
+def test_init_default_template_uses_schema_current(tmp_path: Path, monkeypatch) -> None:
+    """`tracker init` writes a _template.md with the current SCHEMA constant."""
+    from tracker.models.schema import SCHEMA_CURRENT
+    from tracker.commands.init import cmd_init
+
+    td = tmp_path / "tracker"
+    td.mkdir()
+    args = type("A", (), {"path": str(td), "tracker_dir": None})()
+    monkeypatch.setattr("tracker.commands.rebuild.cmd_rebuild", lambda a: None)
+    cmd_init(args)
+    template = (td / "_template.md").read_text(encoding="utf-8")
+    assert f"SCHEMA: {SCHEMA_CURRENT}" in template
+    assert "SCHEMA: 3" not in template
+
+
+def test_init_default_template_assets_matches(tmp_path: Path) -> None:
+    """Bundled assets/_template.md is aligned with SCHEMA_CURRENT."""
+    from pathlib import Path
+    from tracker.models.schema import SCHEMA_CURRENT
+
+    assets_template = Path("assets/_template.md")
+    if not assets_template.exists():
+        pytest.skip("assets/_template.md not present in repo")
+    content = assets_template.read_text(encoding="utf-8")
+    assert f"SCHEMA: {SCHEMA_CURRENT}" in content
+

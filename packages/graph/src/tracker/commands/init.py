@@ -76,8 +76,8 @@ def _install_opencode_plugin(tracker_dir: Path) -> None:
 
 
 def _default_template() -> str:
-    return """---
-SCHEMA: 3
+    return f"""---
+SCHEMA: {SCHEMA_CURRENT}
 FORMAT: project-tracker
 ID: BUG-01J5Q3M7X8K3BXYZ1234ABCD
 TYPE: bug

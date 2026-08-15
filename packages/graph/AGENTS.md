@@ -4,17 +4,17 @@
 
 Project-Tracker-Graph is a Python CLI and library that maintains a file-based project knowledge graph. Bugs, features, ADRs, and tasks live as Markdown files with YAML frontmatter. A `rebuild` step writes `graph.json` with computed backlinks in `nodes[...].reverse`.
 
-**This project dogfoods itself.** Design rationale, decisions, and features are tracked in `.tracker/`. Check `.tracker/decisions/` for ADRs before making design changes. New design changes require an ADR first (see ADR-009 through ADR-012 for the schema v4 baseline).
+**This project dogfoods itself.** Design rationale, decisions, and features are tracked in `.tracker/`. Check `.tracker/decisions/` for ADRs before making design changes. New design changes require an ADR first (schema v4 baseline: `ADR-01M013J6P92VC2NBZYZ1X99RM6-schema-v4-redesign-overview`, `ADR-01M013JR8HTSY30V7SR2MFYCQP-verb-consolidation`, `ADR-01M013K8WZ8W53DR777KG9K71E-actor-resolution`, `ADR-01M013KWP3EMPJ88QPJ6XRDT9D-type-and-relation-vocabulary`).
 
 ## Commands
 
 ```bash
 pip install -e ".[dev]"              # editable dev install
-python -m pytest                     # run all tests (65 tests, 9 files)
+python -m pytest                     # run all tests (147 passed, 2 skipped across 18 files)
 python -m pytest tests/test_search.py::test_single_term   # run a single test
 ```
 
-There is **no lint, typecheck, or CI** configured. Tests are the only verification step.
+CI: `.github/workflows/bundle-tantivy.yml` rebuilds bundled wheels quarterly or on demand. No lint or typecheck configured; tests are the verification step.
 
 ## Vocabulary (schema v4)
 
@@ -46,9 +46,9 @@ src/tracker/
   cli.py          # argparse CLI; dispatches to commands/ via lazy import
   __init__.py     # Tracker class (programmatic API)
   commands/       # one cmd_<name>(args) function per CLI subcommand (incl. create, migrate)
-  services/       # Validator, GraphBuilder, DashboardBuilder, Searcher (BM25F with filter kwargs), Doctor
+  services/       # Validator, GraphBuilder, DashboardBuilder, Searcher (TantivySearcher + BM25FSearcher + make_searcher), IndexBuilder (tantivy), TantivyInstaller (bundled wheel), Doctor
   parsers/        # YAML frontmatter parse/format/scan
-  models/         # schema constants, ID generation (ULID-based), graph data model
+  models/         # schema constants, ID generation (ULID-based), graph data model; index_builder exports TEXT_FIELDS / INTEGER_FIELDS used by both index + searcher
 ```
 
 - CLI uses lazy imports (`importlib.import_module`) for commands — avoid top-level imports at CLI layer
@@ -71,7 +71,7 @@ command) supports:
 
 - Boolean: `+auth -legacy` (must/must-not), `(a OR b) AND c`
 - Phrase: `"race condition"` (exact adjacency)
-- Field scoping: `owner:alice`, `tag:auth`, `status:done`, `type:bug`
+- Field scoping: `owner:alice`, `tags:auth`, `status:done`, `type:bug`
 - ID-prefix lookup: a single token matching `^[A-Z]{2,5}-\w*[0-9]\w*$`
   bypasses full-text search and resolves directly.
 
