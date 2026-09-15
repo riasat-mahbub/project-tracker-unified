@@ -1,7 +1,7 @@
 schema: 2
 name: project-tracker
-version: "3.0.0"
-description: File-based append-only project knowledge graph — bugs, features, decisions, tasks, epics
+version: "4.0.0"
+description: File-based append-only project knowledge graph — bugs, features, decisions, and tasks
 commands:
   init:
     read_only: false
@@ -12,36 +12,23 @@ commands:
       - tracker/.gitignore
       - .git/hooks/post-merge
       - .git/hooks/post-checkout
-  new:
+  create:
     read_only: false
     modifies_entries: true
+    takes:
+      - type: bug, feature, adr, or task
+      - name: entry title
     generates:
-      - entry file with ULID ID in appropriate folder
+      - entry file with ULID ID in the appropriate folder
   update:
     read_only: false
     modifies_entries: true
     takes:
       - id: entry ID prefix to supersede
-      - status: new status
+      - status: optional new status
       - note: description of what changed
     generates:
       - new entry file superseding the matched one
-  close:
-    read_only: false
-    modifies_entries: true
-    takes:
-      - id: entry ID prefix to close
-      - resolution: optional resolution notes
-    generates:
-      - new DONE entry superseding the matched one
-  reopen:
-    read_only: false
-    modifies_entries: true
-    takes:
-      - id: entry ID prefix to reopen
-      - reason: optional reason for reopening
-    generates:
-      - new IN_PROGRESS entry superseding the matched one
   history:
     read_only: true
     reads_graph: true
@@ -57,10 +44,22 @@ commands:
     read_only: true
     reads_graph: true
     usage: "tracker affects <file-path>"
+  search:
+    read_only: true
+    reads_graph: true
+    usage: "tracker search <query>"
+  similar:
+    read_only: true
+    reads_graph: true
+    usage: "tracker similar <entry-id-or-file>"
+  stats:
+    read_only: true
+    reads_graph: true
   doctor:
     read_only: false
     modifies_entries: true
-  search:
-    read_only: true
-  stats:
-    read_only: true
+  migrate:
+    read_only: false
+    modifies_entries: true
+    generates:
+      - append-only schema successors for legacy entries

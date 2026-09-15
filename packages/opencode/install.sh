@@ -10,7 +10,7 @@ echo "==> Installing $SKILL_NAME skill for OpenCode ..."
 # Note: ~/.opencode/skills is typically a symlink to ~/.agents/skills/,
 # so the symlink created below also appears in ~/.agents/skills/. This is
 # intentional — both agentskills.io-compatible tools resolve skills from
-# ~/.agents/skills/. The Pi version uses ~/.pi/agent/skills/ separately.
+# ~/.agents/skills/. The Pi extension in this monorepo uses the same skill.
 
 # Symlink the skill directory so OpenCode discovers SKILL.md
 mkdir -p "$HOME/.opencode/skills"
@@ -32,7 +32,7 @@ if [ -d ".opencode/plugins" ]; then
 else
   echo ""
   echo "  To deploy the plugin to your project later, run:"
-  echo "    cp opencode/plugin/project-tracker.js .opencode/plugins/"
+  echo "    cp $SCRIPT_DIR/plugin/project-tracker.js .opencode/plugins/"
 fi
 
 echo ""

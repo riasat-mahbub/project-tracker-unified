@@ -109,8 +109,9 @@ that auto-loads every session:
 - Prompts with affected entries before you write to a file
 - Auto-commits tracker changes on session idle
 
-Pair with the [project-tracker-skill](https://github.com/riasat-mahbub/project-tracker-skill)
-for agent instructions (type selection, full workflows).
+The agent skill and OpenCode plugin live in the monorepo at
+`packages/opencode/`. The Pi integration lives in `packages/pi/` and uses the
+same `SKILL.md`.
 
 ## API
 

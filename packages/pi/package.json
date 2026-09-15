@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "main": "index.ts",
-  "description": "Vendored project-tracker extension for pi — rebuild/validate on session start, file-affects hints before write/edit, and auto-commit of tracker/ changes.",
+  "description": "Pi integration for the unified project-tracker monorepo — rebuild/validate on session start, file-affects hints before write/edit, and tracker-only auto-commit.",
   "license": "MIT",
   "keywords": ["pi-package", "pi-extension"],
   "pi": {

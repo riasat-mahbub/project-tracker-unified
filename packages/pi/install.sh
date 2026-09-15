@@ -6,6 +6,12 @@ set -euo pipefail
 # on PATH it does nothing.
 
 PY="python3"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+GRAPH_DIR="${PROJECT_TRACKER_GRAPH_DIR:-$REPO_ROOT/packages/graph}"
+if [ ! -f "$GRAPH_DIR/pyproject.toml" ]; then
+  GRAPH_DIR="${PROJECT_TRACKER_GRAPH_DIR:-$HOME/Projects/project-tracker-graph}"
+fi
 
 # Detect an externally-managed Python (PEP 668: Debian/Ubuntu 23.04+ refuse
 # bare pip installs). Prefer a venv in the graph dir; fall back to --user.
@@ -15,7 +21,7 @@ if "$PY" -m pip --version >/dev/null 2>&1; then
   elif "$PY" -m pip install --user --dry-run pyyaml >/dev/null 2>&1; then
     PIP_ARGS=(--user)
   else
-    VENV_DIR="${PROJECT_TRACKER_GRAPH_DIR:-$HOME/Projects/project-tracker-graph}/.venv"
+    VENV_DIR="${PROJECT_TRACKER_VENV_DIR:-$GRAPH_DIR/.venv}"
     echo "PEP 668 environment detected — creating venv at $VENV_DIR"
     "$PY" -m venv "$VENV_DIR"
     # shellcheck disable=SC1091
@@ -33,7 +39,6 @@ if ! "$PY" -c "import yaml, ulid" 2>/dev/null; then
   "$PY" -m pip install "${PIP_ARGS[@]}" pyyaml python-ulid
 fi
 
-GRAPH_DIR="${PROJECT_TRACKER_GRAPH_DIR:-$HOME/Projects/project-tracker-graph}"
 if [ ! -d "$GRAPH_DIR" ]; then
   echo "Cloning project-tracker-graph to $GRAPH_DIR..."
   mkdir -p "$(dirname "$GRAPH_DIR")"

@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# JavaScript/TypeScript
+node_modules/
+
+# Generated tracker/search artifacts
+tracker/graph.json
+tracker/.tantivy/
+
+# Local migration scratch files
+.migration/

@@ -2,7 +2,7 @@ import { type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-// Vendored from riasat-mahbub/project-tracker-skill (pi/index.ts).
+// Canonical Pi integration for the unified project-tracker monorepo.
 // Lifecycle hooks that drive the `tracker` CLI (project-tracker-graph):
 //   session_start  → tracker rebuild + validate
 //   tool_call      → before write/edit, show tracker entries affecting the file
