@@ -1,0 +1,13 @@
+{
+  "name": "pi-project-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.ts",
+  "description": "Vendored project-tracker extension for pi — rebuild/validate on session start, file-affects hints before write/edit, and auto-commit of tracker/ changes.",
+  "license": "MIT",
+  "keywords": ["pi-package", "pi-extension"],
+  "pi": {
+    "extensions": ["./index.ts"]
+  }
+}
