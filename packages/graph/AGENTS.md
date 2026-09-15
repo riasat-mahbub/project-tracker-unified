@@ -4,6 +4,10 @@
 
 Project-Tracker-Graph is a Python CLI and library that maintains a file-based project knowledge graph. Bugs, features, ADRs, and tasks live as Markdown files with YAML frontmatter. A `rebuild` step writes `graph.json` with computed backlinks in `nodes[...].reverse`.
 
+This directory is the `graph` package inside the unified monorepo. Monorepo
+decisions belong in the root `tracker/`; `.tracker/` here is retained as the
+Python package's historical dogfood graph.
+
 **This project dogfoods itself.** Design rationale, decisions, and features are tracked in `.tracker/`. Check `.tracker/decisions/` for ADRs before making design changes. New design changes require an ADR first (schema v4 baseline: `ADR-01M013J6P92VC2NBZYZ1X99RM6-schema-v4-redesign-overview`, `ADR-01M013JR8HTSY30V7SR2MFYCQP-verb-consolidation`, `ADR-01M013K8WZ8W53DR777KG9K71E-actor-resolution`, `ADR-01M013KWP3EMPJ88QPJ6XRDT9D-type-and-relation-vocabulary`).
 
 ## Commands

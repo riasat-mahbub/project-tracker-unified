@@ -1,0 +1,47 @@
+name: Unified project-tracker CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python:
+    name: Python CLI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install package and test dependencies
+        run: python -m pip install -e 'packages/graph[dev]'
+      - name: Run Python tests
+        run: python -m pytest packages/graph/tests -q
+      - name: Validate active tracker
+        run: tracker --tracker-dir tracker rebuild && tracker --tracker-dir tracker validate
+
+  javascript:
+    name: Agent integrations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+
+  consistency:
+    name: Generated asset consistency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/check-generated-assets.py
+      - run: node --check packages/opencode/plugin/project-tracker.js

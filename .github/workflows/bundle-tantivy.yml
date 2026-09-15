@@ -42,10 +42,10 @@ jobs:
           python -c "
           import json, re, tomllib
           from pathlib import Path
-          pyproject = tomllib.loads(Path('pyproject.toml').read_text())
+          pyproject = tomllib.loads(Path('packages/graph/pyproject.toml').read_text())
           deps = pyproject['project']['dependencies']
           pin = next(d for d in deps if d.startswith('tantivy'))
-          manifest = json.loads(Path('src/tracker/_bundled/tantivy-wheels/MANIFEST.json').read_text())
+          manifest = json.loads(Path('packages/graph/src/tracker/_bundled/tantivy-wheels/MANIFEST.json').read_text())
           assert manifest['pyproject_pin'] == pin, f'MANIFEST pin {manifest[\"pyproject_pin\"]} != pyproject pin {pin}'
           from packaging.version import Version
           m = re.match(r'^tantivy>=(?P<lo>\d+\.\d+),<(?P<hi>\d+\.\d+)\$', pin)
@@ -69,25 +69,25 @@ jobs:
           path: wheels
       - name: Place wheels in bundled dir
         run: |
-          mkdir -p src/tracker/_bundled/tantivy-wheels
-          cp wheels/*/tantivy-*.whl src/tracker/_bundled/tantivy-wheels/
+          mkdir -p packages/graph/src/tracker/_bundled/tantivy-wheels
+          cp wheels/*/tantivy-*.whl packages/graph/src/tracker/_bundled/tantivy-wheels/
       - name: Update MANIFEST.json
         run: |
           python -c "
           import json
           from pathlib import Path
           import datetime
-          manifest_path = Path('src/tracker/_bundled/tantivy-wheels/MANIFEST.json')
+          manifest_path = Path('packages/graph/src/tracker/_bundled/tantivy-wheels/MANIFEST.json')
           data = json.loads(manifest_path.read_text())
           data['built_at'] = datetime.date.today().isoformat()
-          data['wheels'] = sorted(p.name for p in Path('src/tracker/_bundled/tantivy-wheels').glob('tantivy-*.whl'))
+          data['wheels'] = sorted(p.name for p in Path('packages/graph/src/tracker/_bundled/tantivy-wheels').glob('tantivy-*.whl'))
           manifest_path.write_text(json.dumps(data, indent=2) + '\n')
           "
       - name: Commit and push
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add src/tracker/_bundled/tantivy-wheels/
+          git add packages/graph/src/tracker/_bundled/tantivy-wheels/
           if git diff --cached --quiet; then
             echo 'No changes to commit'
           else

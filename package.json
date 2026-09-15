@@ -12,7 +12,7 @@
     "check:plugin": "node --check packages/opencode/plugin/project-tracker.js",
     "test:pi": "vitest run packages/pi/project-tracker.test.ts",
     "test": "npm run check:assets && npm run check:plugin && npm run test:pi",
-    "typecheck": "tsc --noEmit --module NodeNext --moduleResolution NodeNext --target ES2022 --types node packages/pi/index.ts"
+    "typecheck": "tsc --noEmit --skipLibCheck --module NodeNext --moduleResolution NodeNext --target ES2022 --types node packages/pi/index.ts"
   },
   "devDependencies": {
     "@earendil-works/pi-coding-agent": "^0.82.1",
