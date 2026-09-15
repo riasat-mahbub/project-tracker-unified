@@ -1,0 +1,407 @@
+{
+  "nodes": {
+    "EPIC-01KYN3ZQ7G02A0YVFTGHC6H87A": {
+      "name": "",
+      "type": "epic",
+      "status": "DONE",
+      "priority": null,
+      "relations": {
+        "contains": [
+          "FEAT-01KYN3ZQ9VRAZ9H5VJ3NRD9ERF",
+          "FEAT-01KYN3ZQC68S7PVJ8HGH22CSNB",
+          "FEAT-01KYN3ZQEDN29KK3NEA5PXPJT6"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "FEAT-01KYN3ZQ9VRAZ9H5VJ3NRD9ERF",
+          "FEAT-01KYN3ZQC68S7PVJ8HGH22CSNB",
+          "FEAT-01KYN3ZQEDN29KK3NEA5PXPJT6"
+        ],
+        "contains": [
+          "FEAT-01KYN3ZQ9VRAZ9H5VJ3NRD9ERF",
+          "FEAT-01KYN3ZQC68S7PVJ8HGH22CSNB",
+          "FEAT-01KYN3ZQEDN29KK3NEA5PXPJT6"
+        ]
+      },
+      "affects": {}
+    },
+    "ADR-01KYMTJHMRF0V2P738A35RAM8A": {
+      "name": "",
+      "type": "adr",
+      "status": "DONE",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "ADR-01KYMTJHMVS3FHM0S3P7RX1M8Y": {
+      "name": "",
+      "type": "adr",
+      "status": "DONE",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "ADR-01KYMTJHMYXBZB1BWQCF827DNR": {
+      "name": "",
+      "type": "adr",
+      "status": "DONE",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "ADR-01KYMTJHN15PSG0WKJNWBRY9YE": {
+      "name": "",
+      "type": "adr",
+      "status": "DONE",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "ADR-01KYMTJHN49T0P6DP6XA5C2NHJ": {
+      "name": "",
+      "type": "adr",
+      "status": "DONE",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "ADR-01KYMTJHN67ACTF8A3VWR3V1JC": {
+      "name": "",
+      "type": "adr",
+      "status": "DONE",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "FEAT-01KYMTJHN9T2JR0EMNEFC2E47V": {
+      "name": "",
+      "type": "feature",
+      "status": "DONE",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "FEAT-01KYMTJHNCHMM3K63C8BSDV8DR": {
+      "name": "",
+      "type": "feature",
+      "status": "DONE",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "FEAT-01KYMTJHNF7MHXECV4GFFWNRBP": {
+      "name": "",
+      "type": "feature",
+      "status": "DONE",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "FEAT-01KYMTJHNHGSDEYWSZS8J6ZGW0": {
+      "name": "",
+      "type": "feature",
+      "status": "DONE",
+      "priority": "High",
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "FEAT-01KYMTJHNMYWH8BH41TK6BHAP0": {
+      "name": "",
+      "type": "feature",
+      "status": "DONE",
+      "priority": "Medium",
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "FEAT-01KYN3ZQ9VRAZ9H5VJ3NRD9ERF": {
+      "name": "",
+      "type": "feature",
+      "status": "DONE",
+      "priority": null,
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3ZQ7G02A0YVFTGHC6H87A"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "EPIC-01KYN3ZQ7G02A0YVFTGHC6H87A"
+        ],
+        "part_of": [
+          "EPIC-01KYN3ZQ7G02A0YVFTGHC6H87A"
+        ]
+      },
+      "affects": {}
+    },
+    "FEAT-01KYN3ZQC68S7PVJ8HGH22CSNB": {
+      "name": "",
+      "type": "feature",
+      "status": "DONE",
+      "priority": null,
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3ZQ7G02A0YVFTGHC6H87A"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "EPIC-01KYN3ZQ7G02A0YVFTGHC6H87A"
+        ],
+        "part_of": [
+          "EPIC-01KYN3ZQ7G02A0YVFTGHC6H87A"
+        ]
+      },
+      "affects": {}
+    },
+    "FEAT-01KYN3ZQEDN29KK3NEA5PXPJT6": {
+      "name": "",
+      "type": "feature",
+      "status": "DONE",
+      "priority": null,
+      "relations": {
+        "epic": [
+          "EPIC-01KYN3ZQ7G02A0YVFTGHC6H87A"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "EPIC-01KYN3ZQ7G02A0YVFTGHC6H87A"
+        ],
+        "part_of": [
+          "EPIC-01KYN3ZQ7G02A0YVFTGHC6H87A"
+        ]
+      },
+      "affects": {}
+    },
+    "FEAT-01KYN6R98WK0PM4G1V7TKVE1RR": {
+      "name": "",
+      "type": "feature",
+      "status": "PROPOSED",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "FEAT-01KYN6RCX4TBEZ1HAMWGNYB3GP": {
+      "name": "",
+      "type": "feature",
+      "status": "PROPOSED",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "FEAT-01KYN963ZRRR2MKNSK19K1HZEC": {
+      "name": "",
+      "type": "feature",
+      "status": "PROPOSED",
+      "priority": null,
+      "relations": {},
+      "reverse": {},
+      "affects": {}
+    },
+    "FEAT-01KYQQN6FFREDANBV87MACR70Z": {
+      "name": "",
+      "type": "feature",
+      "status": "PROPOSED",
+      "priority": "High",
+      "relations": {},
+      "reverse": {
+        "referenced_by": [
+          "FEAT-01KYQQNN200VED6FRVAQJRP9ZR"
+        ],
+        "superseded_by": [
+          "FEAT-01KYQQNN200VED6FRVAQJRP9ZR"
+        ]
+      },
+      "affects": {
+        "files": [
+          "README.md",
+          "opencode/install.sh",
+          "opencode/manifest.yaml",
+          "opencode/package.json",
+          "opencode/plugin/project-tracker.js",
+          "opencode/SKILL.md",
+          "pi/index.ts",
+          "pi/SKILL.md",
+          "pi/manifest.yaml",
+          "pi/package.json",
+          "pi/install.sh"
+        ]
+      }
+    },
+    "FEAT-01KYQQNN200VED6FRVAQJRP9ZR": {
+      "name": "",
+      "type": "feature",
+      "status": "DONE",
+      "priority": "High",
+      "relations": {
+        "supersedes": [
+          "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+        ]
+      },
+      "reverse": {},
+      "affects": {}
+    },
+    "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE": {
+      "name": "",
+      "type": "bug",
+      "status": "PROPOSED",
+      "priority": "High",
+      "relations": {
+        "supersedes": []
+      },
+      "reverse": {
+        "referenced_by": [
+          "BUG-01KYQR3A1D4AMHHWK4STTKPH5M"
+        ],
+        "superseded_by": [
+          "BUG-01KYQR3A1D4AMHHWK4STTKPH5M"
+        ]
+      },
+      "affects": {
+        "files": [
+          "opencode/install.sh",
+          "pi/install.sh",
+          "README.md"
+        ]
+      }
+    },
+    "BUG-01KYQR3A1D4AMHHWK4STTKPH5M": {
+      "name": "",
+      "type": "bug",
+      "status": "DONE",
+      "priority": "High",
+      "relations": {
+        "supersedes": [
+          "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "BUG-01KYQR7V0YRR3AHTPM44648QYW"
+        ],
+        "superseded_by": [
+          "BUG-01KYQR7V0YRR3AHTPM44648QYW"
+        ]
+      },
+      "affects": {}
+    },
+    "BUG-01KYQR7V0YRR3AHTPM44648QYW": {
+      "name": "",
+      "type": "bug",
+      "status": "DONE",
+      "priority": "High",
+      "relations": {
+        "supersedes": [
+          "BUG-01KYQR3A1D4AMHHWK4STTKPH5M"
+        ]
+      },
+      "reverse": {
+        "referenced_by": [
+          "BUG-01KYQX2RPPWM973AM1XCHZXQZF"
+        ],
+        "superseded_by": [
+          "BUG-01KYQX2RPPWM973AM1XCHZXQZF"
+        ]
+      },
+      "affects": {}
+    },
+    "BUG-01KYQX2RPPWM973AM1XCHZXQZF": {
+      "name": "",
+      "type": "bug",
+      "status": "DONE",
+      "priority": "High",
+      "relations": {
+        "supersedes": [
+          "BUG-01KYQR7V0YRR3AHTPM44648QYW"
+        ]
+      },
+      "reverse": {},
+      "affects": {}
+    }
+  },
+  "chain_heads": {
+    "BUG-01KYQR3A1D4AMHHWK4STTKPH5M": "BUG-01KYQX2RPPWM973AM1XCHZXQZF",
+    "FEAT-01KYQQN6FFREDANBV87MACR70Z": "FEAT-01KYQQNN200VED6FRVAQJRP9ZR",
+    "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE": "BUG-01KYQX2RPPWM973AM1XCHZXQZF",
+    "BUG-01KYQR7V0YRR3AHTPM44648QYW": "BUG-01KYQX2RPPWM973AM1XCHZXQZF"
+  },
+  "files_index": {
+    "README.md": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z",
+      "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE"
+    ],
+    "opencode/install.sh": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z",
+      "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE"
+    ],
+    "opencode/manifest.yaml": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "opencode/package.json": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "opencode/plugin/project-tracker.js": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "opencode/SKILL.md": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "pi/index.ts": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "pi/SKILL.md": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "pi/manifest.yaml": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "pi/package.json": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z"
+    ],
+    "pi/install.sh": [
+      "FEAT-01KYQQN6FFREDANBV87MACR70Z",
+      "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE"
+    ]
+  },
+  "entry_commits": {
+    "EPIC-01KYN3ZQ7G02A0YVFTGHC6H87A": [],
+    "ADR-01KYMTJHMRF0V2P738A35RAM8A": [],
+    "ADR-01KYMTJHMVS3FHM0S3P7RX1M8Y": [],
+    "ADR-01KYMTJHMYXBZB1BWQCF827DNR": [],
+    "ADR-01KYMTJHN15PSG0WKJNWBRY9YE": [],
+    "ADR-01KYMTJHN49T0P6DP6XA5C2NHJ": [],
+    "ADR-01KYMTJHN67ACTF8A3VWR3V1JC": [],
+    "FEAT-01KYMTJHN9T2JR0EMNEFC2E47V": [],
+    "FEAT-01KYMTJHNCHMM3K63C8BSDV8DR": [],
+    "FEAT-01KYMTJHNF7MHXECV4GFFWNRBP": [],
+    "FEAT-01KYMTJHNHGSDEYWSZS8J6ZGW0": [],
+    "FEAT-01KYMTJHNMYWH8BH41TK6BHAP0": [],
+    "FEAT-01KYN3ZQ9VRAZ9H5VJ3NRD9ERF": [],
+    "FEAT-01KYN3ZQC68S7PVJ8HGH22CSNB": [],
+    "FEAT-01KYN3ZQEDN29KK3NEA5PXPJT6": [],
+    "FEAT-01KYN6R98WK0PM4G1V7TKVE1RR": [],
+    "FEAT-01KYN6RCX4TBEZ1HAMWGNYB3GP": [],
+    "FEAT-01KYN963ZRRR2MKNSK19K1HZEC": [],
+    "FEAT-01KYQQN6FFREDANBV87MACR70Z": [],
+    "FEAT-01KYQQNN200VED6FRVAQJRP9ZR": [],
+    "BUG-01KYQR31KFX6R2K4WDF8Y2K5ZE": [],
+    "BUG-01KYQR3A1D4AMHHWK4STTKPH5M": [],
+    "BUG-01KYQR7V0YRR3AHTPM44648QYW": [],
+    "BUG-01KYQX2RPPWM973AM1XCHZXQZF": []
+  },
+  "commit_files": {}
+}

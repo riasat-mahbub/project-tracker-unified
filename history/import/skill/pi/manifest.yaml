@@ -1,0 +1,66 @@
+schema: 2
+name: project-tracker
+version: "0.1.0"
+description: File-based append-only project knowledge graph — bugs, features, decisions, tasks, epics (Pi port)
+commands:
+  init:
+    read_only: false
+    modifies_tracker: false
+    generates:
+      - tracker/ directory structure
+      - tracker/_template.md
+      - tracker/.gitignore
+      - .git/hooks/post-merge
+      - .git/hooks/post-checkout
+  new:
+    read_only: false
+    modifies_entries: true
+    generates:
+      - entry file with ULID ID in appropriate folder
+  update:
+    read_only: false
+    modifies_entries: true
+    takes:
+      - id: entry ID prefix to supersede
+      - status: new status
+      - note: description of what changed
+    generates:
+      - new entry file superseding the matched one
+  close:
+    read_only: false
+    modifies_entries: true
+    takes:
+      - id: entry ID prefix to close
+      - resolution: optional resolution notes
+    generates:
+      - new DONE entry superseding the matched one
+  reopen:
+    read_only: false
+    modifies_entries: true
+    takes:
+      - id: entry ID prefix to reopen
+      - reason: optional reason for reopening
+    generates:
+      - new IN_PROGRESS entry superseding the matched one
+  history:
+    read_only: true
+    reads_graph: true
+    usage: "tracker history <id-prefix>"
+  validate:
+    read_only: true
+  rebuild:
+    read_only: false
+    modifies_generated_only: true
+    generates:
+      - tracker/graph.json
+  affects:
+    read_only: true
+    reads_graph: true
+    usage: "tracker affects <file-path>"
+  doctor:
+    read_only: false
+    modifies_entries: true
+  search:
+    read_only: true
+  stats:
+    read_only: true
