@@ -18,17 +18,23 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build wheel for Python ${{ matrix.python-version }} on Alpine
-        uses: docker://python:${{ matrix.python-version }}-alpine
-        with:
-          args: >-
-            sh -c "apk add --no-cache --virtual .build-deps cargo &&
-                   pip wheel tantivy==0.26.0 --no-deps --wheel-dir /out"
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+        run: |
+          mkdir -p "wheels/${PYTHON_VERSION}"
+          docker run --rm \
+            --volume "${GITHUB_WORKSPACE}:/workspace" \
+            --workdir /workspace \
+            "python:${PYTHON_VERSION}-alpine" \
+            sh -euxc "apk add --no-cache --virtual .build-deps build-base cargo &&
+                      python -m pip wheel tantivy==0.26.0 --no-deps \
+                        --wheel-dir /workspace/wheels/${PYTHON_VERSION}"
 
       - name: Upload wheel artifact
         uses: actions/upload-artifact@v4
         with:
           name: tantivy-${{ matrix.python-version }}
-          path: /out/*.whl
+          path: wheels/${{ matrix.python-version }}/*.whl
 
   verify-version:
     name: Verify version pin
@@ -39,21 +45,40 @@ jobs:
         uses: actions/checkout@v4
       - name: Verify bundled MANIFEST.json satisfies pyproject pin
         run: |
-          python -c "
-          import json, re, tomllib
+          python - <<'PY'
+          import json
+          import re
+          import tomllib
           from pathlib import Path
+
           pyproject = tomllib.loads(Path('packages/graph/pyproject.toml').read_text())
           deps = pyproject['project']['dependencies']
           pin = next(d for d in deps if d.startswith('tantivy'))
-          manifest = json.loads(Path('packages/graph/src/tracker/_bundled/tantivy-wheels/MANIFEST.json').read_text())
-          assert manifest['pyproject_pin'] == pin, f'MANIFEST pin {manifest[\"pyproject_pin\"]} != pyproject pin {pin}'
-          from packaging.version import Version
-          m = re.match(r'^tantivy>=(?P<lo>\d+\.\d+),<(?P<hi>\d+\.\d+)\$', pin)
-          lo, hi = m.group('lo'), m.group('hi')
-          v = Version(manifest['tantivy_version'])
-          assert Version(lo) <= v < Version(hi), f'bundled version {v} not in [{lo}, {hi})'
-          print(f'OK: bundled {v} satisfies {pin}')
-          "
+          manifest = json.loads(
+              Path(
+                  'packages/graph/src/tracker/_bundled/tantivy-wheels/MANIFEST.json'
+              ).read_text()
+          )
+          assert manifest['pyproject_pin'] == pin, (
+              f"MANIFEST pin {manifest['pyproject_pin']} != pyproject pin {pin}"
+          )
+
+          match = re.fullmatch(
+              r'tantivy>=(?P<lo>\d+\.\d+),<(?P<hi>\d+\.\d+)', pin
+          )
+          assert match is not None, f'unexpected Tantivy pin: {pin}'
+          lo, hi = match.group('lo'), match.group('hi')
+
+          def minor_version(value: str) -> tuple[int, int]:
+              major, minor = value.split('.', 2)[:2]
+              return int(major), int(minor)
+
+          bundled = minor_version(manifest['tantivy_version'])
+          assert minor_version(lo) <= bundled < minor_version(hi), (
+              f"bundled version {manifest['tantivy_version']} not in [{lo}, {hi})"
+          )
+          print(f"OK: bundled {manifest['tantivy_version']} satisfies {pin}")
+          PY
 
   commit-wheels:
     name: Commit updated wheels
