@@ -1,9 +1,17 @@
 {
   "tantivy_version": "0.26.0",
   "pyproject_pin": "tantivy>=0.26,<0.27",
-  "built_at": "2026-08-14",
-  "platforms": ["linux_x86_64"],
-  "python_versions": ["3.10", "3.11", "3.12", "3.13", "3.14"],
+  "built_at": "2026-10-01",
+  "platforms": [
+    "linux_x86_64"
+  ],
+  "python_versions": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+  ],
   "wheels": [
     "tantivy-0.26.0-cp310-cp310-linux_x86_64.whl",
     "tantivy-0.26.0-cp311-cp311-linux_x86_64.whl",
