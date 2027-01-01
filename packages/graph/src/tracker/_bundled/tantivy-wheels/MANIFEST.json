@@ -1,7 +1,7 @@
 {
   "tantivy_version": "0.26.0",
   "pyproject_pin": "tantivy>=0.26,<0.27",
-  "built_at": "2026-10-01",
+  "built_at": "2027-01-01",
   "platforms": [
     "linux_x86_64"
   ],
